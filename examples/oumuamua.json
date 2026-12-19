@@ -1,0 +1,31 @@
+{
+  "case_id": "oumuamua-2017",
+  "title": "1I/2017 U1 ('Oumuamua)",
+  "category": "interstellar-object",
+  "is_illustrative": true,
+  "prior_probability": 1e-5,
+  "summary": "First confirmed interstellar object traversing the inner Solar System (2017). Exhibited a hyperbolic trajectory, extreme light-curve amplitude, lack of detected dust coma, and statistically significant radial non-gravitational acceleration.",
+  "consequence": {
+    "q1_distance": 4.0,
+    "q2_communication": 0.5,
+    "q3_awareness": -1.0
+  },
+  "scores": [
+    { "criterion_id": "C01", "score": 8.5, "weight": 1.0, "rationale": "Hyperbolic orbit confirmed >100 sigma; non-gravitational acceleration detected at ~30 sigma." },
+    { "criterion_id": "C02", "score": 4.0, "weight": 1.0, "rationale": "Observed over a multi-month arc in 2017 before fading permanently below detection limits." },
+    { "criterion_id": "C03", "score": 8.0, "weight": 1.0, "rationale": "Tracked independently by Pan-STARRS1, CFHT, VLT, Gemini, HST, and Spitzer." },
+    { "criterion_id": "C04", "score": 7.5, "weight": 1.0, "rationale": "Extensive astrometric residual checks ruled out catalog and single-site timing biases." },
+    { "criterion_id": "C05", "score": 8.0, "weight": 1.0, "rationale": "Public astrometry and photometry archived through Minor Planet Center and peer-reviewed tables." },
+    { "criterion_id": "C06", "score": 9.0, "weight": 1.0, "rationale": "Clearly non-terrestrial heliocentric hyperbolic orbit; terrestrial RFI not applicable." },
+    { "criterion_id": "C07", "score": 4.0, "weight": 1.0, "rationale": "Although unusual, multiple natural outgassing/iceberg mechanisms remain actively viable hypotheses." },
+    { "criterion_id": "C08", "score": 3.5, "weight": 1.0, "rationale": "Thin light-sail hypothesis accounts for acceleration, but lacks direct spectroscopic, thermal, or radio technosignatures." },
+    { "criterion_id": "C09", "score": 4.5, "weight": 0.9, "rationale": "Unique first-in-class object increases post-hoc hypothesis generation flexibility." },
+    { "criterion_id": "C10", "score": 5.5, "weight": 0.9, "rationale": "Population studies of future interstellar objects (e.g., Rubin Observatory) provide strong discriminative tests." }
+  ],
+  "references": [
+    "Meech et al. (2017), Nature 552:378-381, doi:10.1038/nature25020",
+    "Micheli et al. (2018), Nature 559:223-226, doi:10.1038/s41586-018-0254-4",
+    "Bialy & Loeb (2018), ApJL 868:L1, doi:10.3847/2041-8213/aaeda8"
+  ],
+  "notes": "Illustrative scoring synthesized from published literature; not a formal consensus score."
+}

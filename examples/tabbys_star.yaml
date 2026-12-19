@@ -1,0 +1,58 @@
+case_id: tabbys-star-2016
+title: "KIC 8462852 (Tabby's Star / Boyajian's Star)"
+category: anomalous-photometry
+is_illustrative: true
+prior_probability: 1.0e-5
+summary: >
+  F3V main-sequence star monitored by Kepler that displayed irregular, aperiodic
+  flux dips of up to ~20%. Follow-up multi-wavelength observations strongly favor
+  wavelength-dependent extinction from circumstellar dust rather than opaque
+  megastructures.
+consequence:
+  q1_distance: 1.0
+  q2_communication: 0.5
+  q3_awareness: 0.0
+scores:
+  - criterion_id: C01
+    score: 9.0
+    weight: 1.0
+    rationale: Very high photometric precision from Kepler showing repeated deep dips.
+  - criterion_id: C02
+    score: 8.5
+    weight: 1.0
+    rationale: Repeated dipping events documented across Kepler and ground-based follow-up campaigns.
+  - criterion_id: C03
+    score: 8.5
+    weight: 1.0
+    rationale: Independently confirmed by Kepler and multiple ground-based multi-band observatories.
+  - criterion_id: C04
+    score: 8.0
+    weight: 1.0
+    rationale: Thorough pixel-level and contamination diagnostics ruled out Kepler instrumental artifacts.
+  - criterion_id: C05
+    score: 8.5
+    weight: 1.0
+    rationale: Open Kepler light curves and public Planet Hunters citizen-science verification.
+  - criterion_id: C06
+    score: 9.0
+    weight: 1.0
+    rationale: Astrophysical stellar target; terrestrial RFI does not explain multi-day optical dips.
+  - criterion_id: C07
+    score: 2.5
+    weight: 1.0
+    rationale: Chromatic (wavelength-dependent) dipping and absence of excess infrared waste heat strongly favor natural dust explanations.
+  - criterion_id: C08
+    score: 2.0
+    weight: 1.0
+    rationale: Expected achromatic blocking and infrared waste heat for Dyson-like megastructures are not observed.
+  - criterion_id: C09
+    score: 5.5
+    weight: 0.9
+    rationale: Initial anomaly was serendipitous, but subsequent hypotheses were tested quantitatively on new epochs.
+  - criterion_id: C10
+    score: 7.5
+    weight: 1.0
+    rationale: Multi-band chromaticity and IR excess provided decisive, falsifiable tests between dust and opaque structures.
+references:
+  - "Boyajian et al. (2016), MNRAS 457(4):3988-4004, doi:10.1093/mnras/stw218"
+notes: "Illustrative scoring synthesized from published literature; not a formal consensus score."

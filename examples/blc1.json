@@ -1,0 +1,29 @@
+{
+  "case_id": "blc1-2020",
+  "title": "blc1 (Breakthrough Listen Candidate 1, Proxima Centauri)",
+  "category": "radio-technosignature",
+  "is_illustrative": true,
+  "prior_probability": 1e-5,
+  "summary": "Narrowband (~Hz-wide), drifting signal near 982 MHz detected in 2019 archival Parkes observations of Proxima Centauri. Systematic application of the Sheikh et al. (2021) verification framework demonstrated it was an intermodulation product of local terrestrial RFI.",
+  "consequence": {
+    "q1_distance": 2.5,
+    "q2_communication": 2.0,
+    "q3_awareness": 0.0
+  },
+  "scores": [
+    { "criterion_id": "C01", "score": 7.5, "weight": 1.0, "rationale": "Clear narrowband feature visible across five 30-minute ON-source panels." },
+    { "criterion_id": "C02", "score": 3.0, "weight": 1.0, "rationale": "Persisted across one 2019 observing session but absent in re-observations in 2020 and 2021." },
+    { "criterion_id": "C03", "score": 1.0, "weight": 1.0, "rationale": "Single-dish detection at Parkes only; no independent multi-observatory confirmation." },
+    { "criterion_id": "C04", "score": 3.0, "weight": 1.0, "rationale": "Systematic cadence check uncovered a matching RFI frequency comb and faint lookalikes in off-source data." },
+    { "criterion_id": "C05", "score": 9.0, "weight": 1.0, "rationale": "Exemplary open verification workflow and reproducible diagnostic reporting." },
+    { "criterion_id": "C06", "score": 0.5, "weight": 1.0, "rationale": "Decisively attributed to electronically drifting intermodulation products of local clock oscillators." },
+    { "criterion_id": "C07", "score": 1.0, "weight": 1.0, "rationale": "Fully explained without invoking extraterrestrial technology." },
+    { "criterion_id": "C08", "score": 2.0, "weight": 1.0, "rationale": "Initial drift resemblance was superficially compelling but failed harmonic/comb lookalike tests." },
+    { "criterion_id": "C09", "score": 8.0, "weight": 1.0, "rationale": "Rigorous look-elsewhere and blind lookalike analysis across the band." },
+    { "criterion_id": "C10", "score": 8.5, "weight": 1.0, "rationale": "Clear falsification criteria applied directly to resolve candidate status." }
+  ],
+  "references": [
+    "Sheikh et al. (2021), Nature Astronomy 5(11):1153-1162, doi:10.1038/s41550-021-01508-8"
+  ],
+  "notes": "Illustrative scoring synthesized from published literature; not a formal consensus score."
+}

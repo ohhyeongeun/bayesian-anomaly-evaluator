@@ -1,0 +1,29 @@
+{
+  "case_id": "wow-1977",
+  "title": "Wow! Signal (1977, Big Ear Radio Observatory)",
+  "category": "radio-technosignature",
+  "is_illustrative": true,
+  "prior_probability": 1e-5,
+  "summary": "72-second narrowband (<10 kHz) radio transient near 1420.3556 MHz detected once on 1977-08-15 at Ohio State University's Big Ear telescope. Never repeated despite extensive follow-up surveys including ATA wide-field monitoring.",
+  "consequence": {
+    "q1_distance": 1.0,
+    "q2_communication": 0.5,
+    "q3_awareness": 0.0
+  },
+  "scores": [
+    { "criterion_id": "C01", "score": 8.0, "weight": 1.0, "rationale": "Strong S/N (~30 sigma) closely matching the Big Ear antenna beam profile." },
+    { "criterion_id": "C02", "score": 1.0, "weight": 1.0, "rationale": "Single 72-second detection; zero repetitions in >40 years of follow-up searches." },
+    { "criterion_id": "C03", "score": 0.5, "weight": 1.0, "rationale": "Observed by a single instrument and single dual-feed horn; no simultaneous independent detection." },
+    { "criterion_id": "C04", "score": 4.0, "weight": 0.8, "rationale": "Limited archival instrumentation telemetry; beam-feed ambiguity remains." },
+    { "criterion_id": "C05", "score": 4.5, "weight": 0.9, "rationale": "Famous alphanumeric printout preserved, though raw baseband voltage data were not archived." },
+    { "criterion_id": "C06", "score": 5.5, "weight": 0.9, "rationale": "Protected hydrogen line reduces routine terrestrial transmitters, though transient RFI/reflections remain hard to fully exclude." },
+    { "criterion_id": "C07", "score": 6.5, "weight": 0.9, "rationale": "No universally accepted natural narrowband continuous explanation, though astrophysical maser hypotheses have been explored." },
+    { "criterion_id": "C08", "score": 6.5, "weight": 1.0, "rationale": "Narrowband (<10 kHz) near the 21-cm H I line aligns closely with classic SETI beacon expectations." },
+    { "criterion_id": "C09", "score": 3.0, "weight": 0.8, "rationale": "Long-duration blind sky survey with large implicit trials factor." },
+    { "criterion_id": "C10", "score": 5.0, "weight": 0.8, "rationale": "Repeat-observation test is clear in principle, but positional RA ambiguity hinders targeted refutation." }
+  ],
+  "references": [
+    "Harp et al. (2020), AJ 160(4):162, doi:10.3847/1538-3881/aba58f"
+  ],
+  "notes": "Illustrative scoring synthesized from published literature to demonstrate the rubric; not a formal consensus score."
+}
