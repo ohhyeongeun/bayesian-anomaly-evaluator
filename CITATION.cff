@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "If you use this software or companion paper, please cite it using the metadata below."
+type: software
+title: "Bayesian Anomaly Evaluator: Integrating the Rio 2.0 Scale with Calibrated Sequential Likelihood-Ratio Updating"
+authors:
+  - family-names: "Oh"
+    given-names: "Hyeon-Geun"
+    name-suffix: ""
+    orcid: "https://orcid.org/0009-0007-6327-2520"
+    affiliation: "Department of Cadastral Science, Cheongju University, Cheongju, Republic of Korea"
+version: "0.1.0"
+date-released: "2026-12-19"
+license: "CC-BY-4.0"
+repository-code: "https://github.com/ohhyeongeun/bayesian-anomaly-evaluator"
+keywords:
+  - "Bayesian inference"
+  - "Rio Scale"
+  - "SETI"
+  - "technosignatures"
+  - "anomaly evaluation"
+  - "astrobiology"
+  - "likelihood ratio"
+abstract: >
+  Open-source Python software and companion academic manuscript integrating the
+  Rio 2.0 scale (Forgan et al., 2019) with a calibrated 10-criterion sequential
+  Bayesian likelihood-ratio rubric to evaluate extraordinary scientific claims
+  and technosignature candidates while explicitly controlling for base-rate
+  neglect, confirmation bias, and inter-criterion correlation.

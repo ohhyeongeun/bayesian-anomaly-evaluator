@@ -1,2 +1,104 @@
-# bayesian-anomaly-evaluator
-Bayesian Anomaly Evaluator: A reproducible Python framework and companion paper integrating the Rio 2.0 scale with calibrated sequential Bayesian likelihood-ratio updating for extraordinary scientific claims and technosignature candidates.
+# Bayesian Anomaly Evaluator (`bayesian-anomaly-evaluator`)
+
+[![License: MIT](https://img.shields.io/badge/Code-MIT-blue.svg)](LICENSE)
+[![Paper: CC BY 4.0](https://img.shields.io/badge/Paper%20%26%20Figures-CC--BY--4.0-lightgrey.svg)](LICENSE)
+[![Python 3.9+](https://img.shields.io/badge/python-3.9+-green.svg)](pyproject.toml)
+
+An open-source Python framework and companion academic paper integrating the **Rio 2.0 scale** (Forgan et al., 2019) with **calibrated sequential Bayesian likelihood-ratio updating** to evaluate extraordinary scientific claims and technosignature candidates.
+
+- **Author:** Hyeon-Geun Oh (오현근)
+- **Affiliation:** Department of Cadastral Science, Cheongju University, Cheongju, Republic of Korea
+- **ORCID:** [https://orcid.org/0009-0007-6327-2520](https://orcid.org/0009-0007-6327-2520)
+- **Version:** `0.1.0` (`2026-12-19`)
+
+---
+
+## 한국어 소개
+
+`bayesian-anomaly-evaluator`는 외계 신호(SETI technosignature) 및 비범한 과학적 이상 현상 주장을 평가하기 위한 **10개 기준 루브릭 + 순차적 베이지안 우도비(LR) 계산기**입니다.
+
+- Rio 2.0의 **영향도($Q$)와 신뢰도($\delta$) 분리 원칙**을 유지합니다.
+- 사전등록·다중비교 보정(`C09`) 및 반증 가능성(`C10`) 기준을 추가하고, 상관성 감쇠 계수($\rho = 0.75$)와 항목별/총합 상한을 통해 과신과 이중 계산을 방지합니다.
+- 역사적 공개 사례 4건(Wow! Signal, 1I/'Oumuamua, Tabby's Star, `blc1`)을 JSON/YAML 템플릿으로 제공하며, 민감도 분석(사전확률 스윕, LOO, 몬테카를로)과 논문 원고(`paper/paper.tex`, `PAPER.md`)를 포함합니다.
+
+---
+
+## Installation
+
+```bash
+git clone https://github.com/ohhyeongeun/bayesian-anomaly-evaluator.git
+cd bayesian-anomaly-evaluator
+python3 -m pip install -e ".[dev]"
+```
+
+## CLI Usage
+
+Evaluate any JSON or YAML case file:
+
+```bash
+# Markdown report (default)
+anomaly-eval examples/wow_signal.json
+
+# Include prior sweep, leave-one-out, and Monte Carlo sensitivity analysis
+anomaly-eval examples/tabbys_star.yaml --sensitivity
+
+# Export structured JSON with custom prior and correlation damping
+anomaly-eval examples/oumuamua.json --prior 1e-4 --damping 0.70 --format json --output out.json
+```
+
+## Running Tests & Reproducing Figures
+
+```bash
+# Run pytest suite
+PYTHONPATH=src pytest -v
+
+# Reproduce all publication figures (PDF + 300-DPI PNG)
+python3 simulations/generate_figures.py
+```
+
+## Building the Companion Paper (LaTeX / arXiv)
+
+```bash
+# Generate figures first (required for \includegraphics)
+python3 simulations/generate_figures.py
+
+# Compile paper with pdflatex + bibtex (3 passes)
+cd paper
+pdflatex -interaction=nonstopmode paper.tex
+bibtex paper
+pdflatex -interaction=nonstopmode paper.tex
+pdflatex -interaction=nonstopmode paper.tex
+```
+
+For an **arXiv** submission tarball, bundle `paper/paper.tex`, `paper/references.bib` (or generated `paper.bbl`), and `simulations/figures/*.pdf` preserving relative paths.
+
+## Repository Structure
+
+```text
+bayesian-anomaly-evaluator/
+├── src/anomaly_eval/          # Core rubric, Bayesian engine, I/O, and CLI
+├── examples/                  # Illustrative JSON/YAML case studies (Wow!, 'Oumuamua, Tabby's Star, blc1)
+├── tests/test_evaluator.py    # Comprehensive pytest suite
+├── simulations/
+│   ├── generate_figures.py    # Deterministic figure reproduction script
+│   └── figures/               # Vector PDF & PNG figures
+├── paper/
+│   ├── paper.tex              # Companion academic paper (LaTeX)
+│   └── references.bib         # Verified BibTeX bibliography (18 entries)
+├── PAPER.md                   # Markdown manuscript with Korean summary
+├── submission/
+│   └── PREPRINT_CHECKLIST.md  # arXiv / Zenodo readiness checklist
+├── CITATION.cff               # Software/paper citation metadata (CC-BY-4.0)
+├── LICENSE                    # Dual license (MIT code + CC-BY-4.0 paper/figures)
+└── pyproject.toml
+```
+
+## License
+
+This repository uses a **dual license** (see [LICENSE](LICENSE)):
+- **MIT License** for software, CLI, tests, scripts, and example templates (`src/`, `tests/`, `simulations/*.py`, `examples/`, `pyproject.toml`).
+- **CC-BY-4.0** for the academic paper, documentation, and generated figures (`paper/`, `PAPER.md`, `simulations/figures/`, `submission/`).
+
+## AI-Assistance Disclosure
+
+Generative AI tools were used to assist with Python scaffolding, unit-test authoring, BibTeX formatting, and bilingual drafting/editing. All scientific framing, citation verification, code review, and final approval remain the sole responsibility of the author (**Hyeon-Geun Oh**).

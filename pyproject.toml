@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=64", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bayesian-anomaly-evaluator"
+version = "0.1.0"
+description = "Structured 10-criterion anomaly evaluation rubric integrating the Rio 2.0 scale with calibrated sequential Bayesian likelihood-ratio updating."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [
+    { name = "Hyeon-Geun Oh" }
+]
+keywords = ["bayesian-inference", "rio-scale", "seti", "technosignatures", "anomaly-evaluation", "astrobiology"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Topic :: Scientific/Engineering :: Astronomy",
+    "Topic :: Scientific/Engineering :: Mathematics",
+]
+dependencies = [
+    "numpy>=1.24",
+    "PyYAML>=6.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+    "matplotlib>=3.7",
+]
+
+[project.scripts]
+anomaly-eval = "anomaly_eval.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
