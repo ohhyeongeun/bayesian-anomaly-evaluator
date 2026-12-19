@@ -102,3 +102,11 @@ This repository uses a **dual license** (see [LICENSE](LICENSE)):
 ## AI-Assistance Disclosure
 
 Generative AI tools were used to assist with Python scaffolding, unit-test authoring, BibTeX formatting, and bilingual drafting/editing. All scientific framing, citation verification, code review, and final approval remain the sole responsibility of the author (**Hyeon-Geun Oh**).
+
+## Formal Verification (Lean 4)
+
+Core mathematical invariants of the Rio 2.0 axis (`src/anomaly_eval/rubric.py`) and Bayesian updating engine (`src/anomaly_eval/bayesian.py`) are formally verified in pure Lean 4 core (`leanprover/lean4:v4.37.1`, zero Mathlib dependency, zero `sorry`, zero custom `axiom`):
+
+- File: [`Formalization/BayesianRioInvariants.lean`](Formalization/BayesianRioInvariants.lean)
+- Key theorems: calibration clamping and neutral-score zeroing (`clampInt_bounds`, `clampInt_mono`, `centered_neutral_zero`), Rio 2.0 `R = Q × δ` bounds and monotonicity (`rio2Score_bounds`, `rio2Score_mono_Q`, `rio2Score_mono_delta`), open-interval posterior bounds (`bayesUpdate_in_open_unit`), identity at `BF = 1`, weak and strict monotonicity in Bayes factor and prior (`bayesUpdate_mono_bf`, `bayesUpdate_strict_mono_bf`, `bayesUpdate_mono_prior`), sequential multiplicativity and commutativity (`bayesUpdate_sequential_mul`, `bayesUpdate_sequential_comm`), and complement symmetry (`bayesUpdate_complement_symmetry`).
+- Verify locally: `lean Formalization/BayesianRioInvariants.lean`
