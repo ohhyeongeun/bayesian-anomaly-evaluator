@@ -1,5 +1,6 @@
 # Bayesian Anomaly Evaluator (`bayesian-anomaly-evaluator`)
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25418467.svg)](https://doi.org/10.5281/zenodo.25418467)
 [![License: MIT](https://img.shields.io/badge/Code-MIT-blue.svg)](LICENSE)
 [![Paper: CC BY 4.0](https://img.shields.io/badge/Paper%20%26%20Figures-CC--BY--4.0-lightgrey.svg)](LICENSE)
 [![Python 3.9+](https://img.shields.io/badge/python-3.9+-green.svg)](pyproject.toml)
@@ -91,6 +92,22 @@ bayesian-anomaly-evaluator/
 ├── CITATION.cff               # Software/paper citation metadata (CC-BY-4.0)
 ├── LICENSE                    # Dual license (MIT code + CC-BY-4.0 paper/figures)
 └── pyproject.toml
+```
+
+## How to Cite
+
+> Oh, H.-G. (2026). *Bayesian Anomaly Evaluator: Integrating the Rio 2.0 Scale with Calibrated Sequential Likelihood-Ratio Updating* (Version v0.1.0). Zenodo. https://doi.org/10.5281/zenodo.25418467
+
+```bibtex
+@software{oh2026bayesiananomaly,
+  author       = {Oh, Hyeon-Geun},
+  title        = {Bayesian Anomaly Evaluator: Integrating the Rio 2.0 Scale with Calibrated Sequential Likelihood-Ratio Updating},
+  year         = {2026},
+  version      = {v0.1.0},
+  publisher    = {Zenodo},
+  doi          = {10.5281/zenodo.25418467},
+  url          = {https://doi.org/10.5281/zenodo.25418467}
+}
 ```
 
 ## License
