@@ -178,7 +178,7 @@ def main() -> int:
     cases = load_all_cases()
     plot_sequential_bf_trajectory(cases)
     plot_prior_sensitivity(cases)
-    plot_consequence_vs_bf(cases)
+    plot_consequence_vs_credibility(cases)
     print(f"Generated figures in {FIG_DIR}")
     for p in sorted(FIG_DIR.glob("*")):
         print(f"  - {p.name} ({p.stat().st_size} bytes)")

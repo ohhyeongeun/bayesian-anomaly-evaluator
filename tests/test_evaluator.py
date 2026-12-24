@@ -14,6 +14,7 @@ from anomaly_eval import (
     CalibrationConfig,
     ConsequenceInputs,
     CriterionScore,
+    combine_log10_bf,
     compute_rio2_q,
     evaluate_case,
     interpret_bayes_factor,
@@ -99,11 +100,12 @@ def test_anti_bias_capping_and_damping() -> None:
     strict_cfg = CalibrationConfig(
         correlation_damping=0.5,
         per_item_log10_cap=0.8,
-        total_log10_cap=3.5,
+        total_log10_cap=2.0,
     )
     res = evaluate_case(extreme_case, calibration=strict_cfg)
     assert all(abs(u.capped_log10_lr) <= 0.8 + 1e-12 for u in res.updates)
-    assert res.calibrated_log10_bf <= 3.5 + 1e-12
+    assert abs(res.reality_log10_lr) <= 2.0 + 1e-12
+    assert abs(res.origin_log10_lr) <= 2.0 + 1e-12
     assert any("capped" in w.lower() for w in res.warnings)
 
 
@@ -176,6 +178,42 @@ def test_blc1_scores_lower_than_neutral_prior() -> None:
     res = evaluate_case(case)
     assert res.calibrated_log10_bf < 0.0
     assert res.posterior_probability < case.prior_probability
+
+
+def _case_with(scores: dict, default: float = 5.0) -> AnomalyCase:
+    case = _make_uniform_case(score=default)
+    case.scores = [CriterionScore(c.id, scores.get(c.id, default)) for c in CRITERIA]
+    return case
+
+
+def test_reality_evidence_alone_cannot_support_technology() -> None:
+    """A perfectly measured natural object must not become evidence for technology."""
+    reality_ids = [c.id for c in CRITERIA if c.role == "reality"]
+    res = evaluate_case(_case_with({i: 10.0 for i in reality_ids}))
+    # Bounded by ruling out artifacts: log10(1 / (1 - f_A)) = log10(2) for f_A = 0.5.
+    assert 0.0 < res.calibrated_log10_bf <= math.log10(2.0) + 1e-12
+    assert "Barely worth mentioning" in res.bf_evidence_grade
+
+
+def test_quality_criterion_is_not_evidence() -> None:
+    assert evaluate_case(_case_with({"C10": 10.0})).calibrated_log10_bf == pytest.approx(0.0)
+
+
+def test_combine_matches_explicit_three_class_posterior() -> None:
+    p_t, f_a, lr_r, lr_o = 1e-3, 0.3, 40.0, 0.2
+    p_a, p_n = (1 - p_t) * f_a, (1 - p_t) * (1 - f_a)
+    post = p_t * lr_r * lr_o / (p_a + p_n * lr_r + p_t * lr_r * lr_o)
+    bf = 10 ** combine_log10_bf(math.log10(lr_r), math.log10(lr_o), f_a)
+    odds = p_t / (1 - p_t) * bf
+    assert odds / (1 + odds) == pytest.approx(post, rel=1e-12)
+
+
+@pytest.mark.parametrize("filename", ["tabbys_star.yaml", "oumuamua.json"])
+def test_real_but_natural_cases_do_not_favor_technology(filename: str) -> None:
+    res = evaluate_case(load_case(EXAMPLES_DIR / filename))
+    assert res.reality_log10_lr > 0.0
+    assert res.origin_log10_lr < 0.0
+    assert res.calibrated_log10_bf < 0.0
 
 
 def test_cli_json_and_markdown_output(tmp_path: Path) -> None:

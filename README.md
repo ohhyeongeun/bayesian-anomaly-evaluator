@@ -5,7 +5,7 @@
 [![Paper: CC BY 4.0](https://img.shields.io/badge/Paper%20%26%20Figures-CC--BY--4.0-lightgrey.svg)](LICENSE)
 [![Python 3.9+](https://img.shields.io/badge/python-3.9+-green.svg)](pyproject.toml)
 
-An open-source Python framework and companion academic paper integrating the **Rio 2.0 scale** (Forgan et al., 2019) with **calibrated sequential Bayesian likelihood-ratio updating** to evaluate extraordinary scientific claims and technosignature candidates.
+An open-source Python framework and companion academic paper integrating the **Rio 2.0 scale** (Forgan et al., 2019) with **calibrated three-class Bayesian updating** to evaluate extraordinary scientific claims and technosignature candidates.
 
 - **Author:** Hyeon-Geun Oh (오현근)
 - **Affiliation:** Department of Cadastral Science, Cheongju University, Cheongju, Republic of Korea
@@ -19,8 +19,10 @@ An open-source Python framework and companion academic paper integrating the **R
 `bayesian-anomaly-evaluator`는 외계 신호(SETI technosignature) 및 비범한 과학적 이상 현상 주장을 평가하기 위한 **10개 기준 루브릭 + 순차적 베이지안 우도비(LR) 계산기**입니다.
 
 - Rio 2.0의 **영향도($Q$)와 신뢰도($\delta$) 분리 원칙**을 유지합니다.
-- 사전등록·다중비교 보정(`C09`) 및 반증 가능성(`C10`) 기준을 추가하고, 상관성 감쇠 계수($\rho = 0.75$)와 항목별/총합 상한을 통해 과신과 이중 계산을 방지합니다.
+- 사전등록·다중비교 보정(`C09`) 및 반증 가능성(`C10`) 기준을 추가하고, 상관성 감쇠 계수($\rho = 0.75$)와 항목별/축별 상한을 통해 과신과 이중 계산을 방지합니다.
 - 역사적 공개 사례 4건(Wow! Signal, 1I/'Oumuamua, Tabby's Star, `blc1`)을 JSON/YAML 템플릿으로 제공하며, 민감도 분석(사전확률 스윕, LOO, 몬테카를로)과 논문 원고(`paper/paper.tex`, `PAPER.md`)를 포함합니다.
+
+> **Changed since v0.1.0:** evidence that a signal is real (C01–C06, C09) and evidence that it is technological (C07, C08) are now separate axes of a three-class model (artifact, natural, technological). C10 is reported but no longer counts as evidence. The archived v0.1.0 release summed all criteria and graded Tabby's Star, a dust-explained case, as "very strong evidence" for technology.
 
 ---
 
@@ -85,7 +87,7 @@ bayesian-anomaly-evaluator/
 │   └── figures/               # Vector PDF & PNG figures
 ├── paper/
 │   ├── paper.tex              # Companion academic paper (LaTeX)
-│   └── references.bib         # Verified BibTeX bibliography (18 entries)
+│   └── references.bib         # Verified BibTeX bibliography (22 entries)
 ├── PAPER.md                   # Markdown manuscript with Korean summary
 ├── submission/
 │   └── PREPRINT_CHECKLIST.md  # arXiv / Zenodo readiness checklist

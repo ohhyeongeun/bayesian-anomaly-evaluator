@@ -9,30 +9,31 @@
 
 ## Abstract
 
-Claims of extraterrestrial technosignatures and extraordinary scientific anomalies often suffer from base-rate neglect, confirmation bias, and conflation of impact with credibility. Building on the Rio 2.0 scale (Forgan et al., 2019), we present `bayesian-anomaly-evaluator`, an open-source Python package and companion paper that formalizes a 10-criterion anomaly evaluation rubric mapped to capped, correlation-damped sequential **elicited pseudo-Bayes factors** (ordinal/linear rubric mappings, not generative forward-model likelihood ratios). Classical Rio 2.0 section values ($A, B, C$) are computed as weighted-mean proxies over the custom 10-criterion rubric rather than verbatim Forgan et al. (2019) questionnaire scores. Independent per-criterion Monte Carlo draws likely underestimate inter-rater spread under correlated rater bias, and any companion Lean 4 formalization certifies **internal logical invariants** only rather than external empirical validity. Starting from an explicit prior probability $P(H_1)$, the framework computes both classical Rio 2.0 indices ($Q, J, \delta, R$) and a Bayesian-Calibrated Rio Index ($R_{\mathrm{Bayes}} = Q \times P(H_1 \mid D)$), accompanied by prior sweeps, leave-one-out criterion influence, and deterministic Monte Carlo uncertainty intervals.
+Claims of extraterrestrial technosignatures and extraordinary scientific anomalies often suffer from base-rate neglect, confirmation bias, and conflation of impact with credibility. Building on the Rio 2.0 scale (Forgan et al., 2019), we present `bayesian-anomaly-evaluator`, an open-source Python package and companion paper that formalizes a 10-criterion anomaly evaluation rubric mapped to capped, correlation-damped **elicited pseudo-Bayes factors** in a three-class model (artifact, natural, technological) (ordinal/linear rubric mappings, not generative forward-model likelihood ratios). Classical Rio 2.0 section values ($A, B, C$) are computed as weighted-mean proxies over the custom 10-criterion rubric rather than verbatim Forgan et al. (2019) questionnaire scores. Independent per-criterion Monte Carlo draws likely underestimate inter-rater spread under correlated rater bias, and any companion Lean 4 formalization certifies **internal logical invariants** only rather than external empirical validity. Starting from an explicit prior probability $P(H_1)$, the framework computes both classical Rio 2.0 indices ($Q, J, \delta, R$) and a Bayesian-Calibrated Rio Index ($R_{\mathrm{Bayes}} = Q \times P(H_1 \mid D)$), accompanied by prior sweeps, leave-one-out criterion influence, and deterministic Monte Carlo uncertainty intervals.
 
 ## 한국어 요약 (Korean Summary)
 
 본 연구와 오픈소스 소프트웨어 `bayesian-anomaly-evaluator`는 외계 기술서명(technosignature) 및 비범한 과학적 이상 현상(anomaly) 주장을 객관적이고 재현 가능하게 평가하기 위해 **Rio 2.0 척도**(Forgan et al., 2019)와 **보정된 순차적 베이지안 우도비(likelihood ratio) 갱신**을 결합한 10개 기준 평가 프레임워크를 제시합니다.
 
 - **영향도($Q$)와 신뢰도($\delta$)의 분리:** Rio 2.0의 구조를 유지하면서 기존 섹션 A(현상의 실재성), B(기기 오류 배제), C(자연·인위적 요인 배제)에 더해 섹션 D(사전등록·다중비교 보정 및 반증 가능성, Ioannidis 2005; Wagenmakers et al. 2011)를 추가하여 총 10개 평가 기준(`C01`–`C10`)을 정형화했습니다.
-- **편향 방지 보정:** 항목별 $\log_{10}(\mathrm{LR})$ 상한(`per_item_log10_cap = 1.5`), 기준 간 상관성을 반영한 감쇠 계수(`correlation_damping = 0.75`), 총합 상한(`total_log10_cap = 8.0`)을 적용하여 이중 계산과 과신을 완화합니다.
+- **3계층 모형(v0.1.0 이후 개정):** 신호의 실재성 증거(`C01`–`C06`, `C09`)와 기술적 기원 증거(`C07`, `C08`)를 분리합니다. 실재성 증거는 기기 오류·간섭 가능성을 배제할 뿐이므로, 단독으로는 기술 기원의 베이즈 인자를 최대 2배(기본값 $f_A = 0.5$)까지만 올릴 수 있습니다. 반증 가능성(`C10`)은 표시만 하고 증거로 세지 않습니다.
+- **편향 방지 보정:** 항목별 $\log_{10}(\mathrm{LR})$ 상한(`per_item_log10_cap = 1.5`), 기준 간 상관성을 반영한 감쇠 계수(`correlation_damping = 0.75`), 축별 상한(`total_log10_cap = 8.0`)을 적용하여 이중 계산과 과신을 완화합니다.
 - **민감도 분석:** 사전확률 스윕($10^{-9} \sim 10^{-1}$), 하나 제외(LOO) 영향도 분석, 결정론적 몬테카를로 불확실성 전파($N=2000$, $\sigma_s=1.0$)를 기본 제공합니다.
 - **역사적 예시 사례 결과($p_0 = 10^{-5}$, $\rho = 0.75$):**
 
-| Case Study | $Q$ | $R_{\mathrm{Rio2}}$ | $\log_{10}\mathrm{BF}_{\mathrm{cal}}$ | $2\ln\mathrm{BF}$ | $P(H_1 \mid D)$ |
-| :--- | ---: | ---: | ---: | ---: | ---: |
-| Wow! Signal (1977) | 1.50 | `9.57e-09` | `-0.877` | `-4.04` | `1.33e-06` |
-| 1I/'Oumuamua (2017) | 3.50 | `3.85e-05` | `+1.862` | `+8.57` | `7.26e-04` |
-| Tabby's Star (2016) | 1.50 | `7.66e-05` | `+2.656` | `+12.23` | `4.51e-03` |
-| blc1 (2020/2021) | 4.50 | `1.42e-09` | `-1.875` | `-8.63` | `1.33e-07` |
+| Case Study | $Q$ | $R_{\mathrm{Rio2}}$ | 실재성 $\log_{10}L_R$ | 기원 $\log_{10}L_O$ | $\log_{10}\mathrm{BF}_{\mathrm{cal}}$ | $2\ln\mathrm{BF}$ | $P(H_1 \mid D)$ |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Wow! Signal (1977) | 1.50 | `9.57e-09` | `-1.346` | `+0.468` | `-0.596` | `-2.74` | `2.54e-06` |
+| 1I/'Oumuamua (2017) | 3.50 | `3.85e-05` | `+2.219` | `-0.405` | `-0.107` | `-0.49` | `7.82e-06` |
+| Tabby's Star (2016) | 1.50 | `7.66e-05` | `+3.293` | `-0.900` | `-0.599` | `-2.76` | `2.52e-06` |
+| blc1 (2020/2021) | 4.50 | `1.42e-09` | `-1.073` | `-1.170` | `-1.977` | `-9.10` | `1.06e-07` |
 
-위 결과는 **정밀한 측정과 다중 관측으로 신호 자체의 실재성이 높아도(예: Tabby's Star, 'Oumuamua), 낮은 사전확률($p_0 = 10^{-5}$) 아래에서는 외계 기원 사후확률이 여전히 0.5% 미만**임을 보여줍니다. 이는 기저율 무시(base-rate neglect)를 방지하고, 향후 v0.2에서 기기 오류·자연 현상·인공 기원을 구분하는 3계층 계층적 베이즈 인자(hierarchical Bayes factor)로 확장할 필요성을 시사합니다.
+위 결과는 **신호가 실재한다는 증거가 강해도(예: Tabby's Star, 'Oumuamua) 그것이 기술적 기원의 증거는 아님**을 보여줍니다. 네 사례 모두 기술 기원에 대한 베이즈 인자가 1보다 작습니다. 모든 기준을 한 값으로 더하던 v0.1.0에서는 먼지로 설명되는 Tabby's Star가 기술 기원의 "매우 강한 증거"($2\ln\mathrm{BF} = +12.23$)로 판정되는 오류가 있었습니다.
 
 ## Full Manuscript & Bibliography
 
 - LaTeX source: `paper/paper.tex`
-- Verified BibTeX bibliography (18 entries): `paper/references.bib`
+- Verified BibTeX bibliography (22 entries): `paper/references.bib`
 - Reproducible figures: `python3 simulations/generate_figures.py` → `simulations/figures/fig1_sequential_bf.pdf`, `fig2_prior_sensitivity.pdf`, `fig3_consequence_vs_bf.pdf`
 
 ## AI-Assistance Disclosure

@@ -22,6 +22,11 @@ class CriterionDef:
     name_ko: str
     description: str
     max_log10_lr: float  # Alpha_i: max |log10(LR)| at score 0 or 10 with weight 1.0
+    # Which comparison the criterion informs:
+    #   "reality": real astrophysical signal vs. artifact/RFI
+    #   "origin":  technological vs. natural origin, given a real signal
+    #   "quality": how testable the claim is; reported, but it is not evidence for H1
+    role: str = "reality"
 
 
 CRITERIA: Tuple[CriterionDef, ...] = (
@@ -104,6 +109,7 @@ CRITERIA: Tuple[CriterionDef, ...] = (
             "astrophysical, geophysical, or biological baseline models."
         ),
         max_log10_lr=1.2,
+        role="origin",
     ),
     CriterionDef(
         id="C08",
@@ -115,6 +121,7 @@ CRITERIA: Tuple[CriterionDef, ...] = (
             "of the extraordinary/technosignature hypothesis over ad hoc tweaks."
         ),
         max_log10_lr=1.0,
+        role="origin",
     ),
     # Section D: Epistemic Calibration & Bias Controls
     CriterionDef(
@@ -138,6 +145,7 @@ CRITERIA: Tuple[CriterionDef, ...] = (
             "discriminate H1 (extraordinary) from H0 (mundane/natural)."
         ),
         max_log10_lr=0.7,
+        role="quality",
     ),
 )
 
