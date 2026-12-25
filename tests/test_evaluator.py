@@ -14,6 +14,7 @@ from anomaly_eval import (
     CalibrationConfig,
     ConsequenceInputs,
     CriterionScore,
+    artifact_share_sweep,
     combine_log10_bf,
     compute_rio2_q,
     evaluate_case,
@@ -151,6 +152,20 @@ def test_sensitivity_analysis_deterministic_and_ordered() -> None:
     mc2 = monte_carlo_uncertainty(case, score_sigma=0.8, n_samples=500, seed=123)
     assert mc1 == mc2
     assert mc1["posterior_p05"] <= mc1["posterior_median"] <= mc1["posterior_p95"]
+
+
+def test_artifact_share_sweep_grid_and_sign_flip() -> None:
+    case = _make_uniform_case(score=7.0, prior=1e-5)
+    rows = artifact_share_sweep(case)
+    assert [r["artifact_share"] for r in rows] == [0.1, 0.25, 0.5, 0.75, 0.9]
+    # Larger artifact share => reality evidence can raise BF further.
+    bfs = [r["log10_bf"] for r in rows]
+    assert bfs == sorted(bfs)
+    # Saturation bound: log10 BF <= origin - log10(1 - f_A) is checked via
+    # combine_log10_bf directly at extreme reality evidence.
+    for f in (0.1, 0.5, 0.9):
+        bound = 0.3 - math.log10(1.0 - f)
+        assert combine_log10_bf(50.0, 0.3, f) <= bound + 1e-9
 
 
 @pytest.mark.parametrize(

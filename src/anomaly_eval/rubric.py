@@ -124,6 +124,9 @@ CRITERIA: Tuple[CriterionDef, ...] = (
         role="origin",
     ),
     # Section D: Epistemic Calibration & Bias Controls
+    # C09 stays on the reality axis (not "quality" like C10): the trials factor
+    # inflates the false-alarm (artifact) probability, so controlling it is
+    # evidence against A, even though it says nothing about N vs. T.
     CriterionDef(
         id="C09",
         section="D",

@@ -118,6 +118,7 @@ class SensitivityResult:
     """Sensitivity analysis summary for an evaluated case."""
 
     prior_sweep: List[Dict[str, float]]
+    artifact_share_sweep: List[Dict[str, float]]
     leave_one_out: List[Dict[str, object]]
     mc_summary: Dict[str, float]
 
@@ -352,6 +353,33 @@ def prior_sweep(
     return rows
 
 
+def artifact_share_sweep(
+    case: AnomalyCase,
+    shares: Sequence[float] = (0.1, 0.25, 0.5, 0.75, 0.9),
+    calibration: Optional[CalibrationConfig] = None,
+) -> List[Dict[str, float]]:
+    """Sweep f_A, the artifact share of the null prior.
+
+    f_A = 0.5 is a neutral modelling assumption, not an empirical estimate, and
+    the sign of log10(BF) can flip across this grid, so the sweep is part of
+    the default sensitivity output rather than an optional extra.
+    """
+    from dataclasses import replace
+
+    cfg = calibration or CalibrationConfig()
+    rows: List[Dict[str, float]] = []
+    for share in shares:
+        res = evaluate_case(case, replace(cfg, artifact_share=float(share)))
+        rows.append(
+            {
+                "artifact_share": float(share),
+                "log10_bf": res.calibrated_log10_bf,
+                "posterior": res.posterior_probability,
+            }
+        )
+    return rows
+
+
 def leave_one_out_sensitivity(
     case: AnomalyCase,
     calibration: Optional[CalibrationConfig] = None,
@@ -471,6 +499,7 @@ def run_sensitivity_analysis(
     cfg = calibration or CalibrationConfig()
     return SensitivityResult(
         prior_sweep=prior_sweep(case, calibration=cfg),
+        artifact_share_sweep=artifact_share_sweep(case, calibration=cfg),
         leave_one_out=leave_one_out_sensitivity(case, calibration=cfg),
         mc_summary=monte_carlo_uncertainty(
             case,

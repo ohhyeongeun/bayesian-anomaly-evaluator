@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "bayesian-anomaly-evaluator"
-version = "0.1.0"
+version = "0.2.0"
 description = "Structured 10-criterion anomaly evaluation rubric integrating the Rio 2.0 scale with calibrated sequential Bayesian likelihood-ratio updating."
 readme = "README.md"
 requires-python = ">=3.9"

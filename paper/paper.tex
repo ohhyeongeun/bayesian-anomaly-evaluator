@@ -36,7 +36,7 @@
   \small Repository: \href{https://github.com/ohhyeongeun/bayesian-anomaly-evaluator}{https://github.com/ohhyeongeun/bayesian-anomaly-evaluator}
 }
 
-\date{December 19, 2026 \quad (Preprint, revised after v0.1.0)}
+\date{December 25, 2026 \quad (Preprint, v0.2.0; Zenodo v0.2.0 to be issued after merge)}
 
 \begin{document}
 \maketitle
@@ -195,7 +195,7 @@ Figure~\ref{fig:damp} illustrates the regularizing effect of the correlation-dam
 
 \section{Discussion, Limitations, and Future Work}
 
-Version 0.1.0 summed all ten criteria into a single Bayes factor. High scores on \emph{signal reality} (C01--C06) then counted as evidence for technology, and Tabby's Star, a case explained by dust, was graded as ``very strong evidence'' for $H_1$ ($2\ln\mathrm{BF} = +12.23$). The three-class form of Eq.~\eqref{eq:threeclass} removes this artifact: reality scores can at most rule out the artifact class. The result still depends on $f_A$, the assumed split of the null prior between artifacts and natural phenomena, which is a judgment that evaluators should state and vary; it shifts $\log_{10}\mathrm{BF}_{\mathrm{cal}}$ for a well-established signal by $-\log_{10}(1 - f_A)$.
+Version 0.1.0 summed all ten criteria into a single Bayes factor. High scores on \emph{signal reality} (C01--C06) then counted as evidence for technology, and Tabby's Star, a case explained by dust, was graded as ``very strong evidence'' for $H_1$ ($2\ln\mathrm{BF} = +12.23$). The three-class form of Eq.~\eqref{eq:threeclass} removes this artifact: reality scores can at most rule out the artifact class. C09 (pre-registration and look-elsewhere control) is assigned to the reality axis rather than the quality axis: the trials factor inflates the false-alarm (artifact) probability, so controlling it is evidence against $A$, while remaining silent on $N$ versus $T$. The default $f_A = 0.5$ is a neutral assumption, not an empirical estimate, and the sign of $\log_{10}\mathrm{BF}_{\mathrm{cal}}$ can flip across $f_A \in \{0.1, 0.25, 0.5, 0.75, 0.9\}$ (e.g.\ 'Oumuamua: $-0.36$ to $+0.57$; Tabby's Star: $-0.85$ to $+0.10$), so this sweep is part of the default sensitivity output. The result still depends on $f_A$, the assumed split of the null prior between artifacts and natural phenomena, which is a judgment that evaluators should state and vary; it shifts $\log_{10}\mathrm{BF}_{\mathrm{cal}}$ for a well-established signal by $-\log_{10}(1 - f_A)$.
 
 Three additional limitations merit explicit acknowledgment. First, the default likelihood-ratio weights ($\alpha_i$) and damping factor ($\rho = 0.75$) are heuristic calibration choices rather than empirically fitted parameters; calibrating them against a larger corpus of resolved false-positive candidates and blind multi-rater scoring studies (measuring inter-rater reliability via ICC or Krippendorff's $\alpha$) is essential future work. Second, the four included case studies are illustrative demonstrations derived from published summaries and should not be cited as authoritative community consensus ratings. Third, while the framework originated in technosignature evaluation, generalizing the rubric to medical, geophysical, or UAP sensor studies \citep{nasa2023uap} requires domain-specific recalibration of $Q$ and $p_0$. Finally, any companion Lean~4 formalization in the repository certifies only internal discrete-model invariants (bounds, neutrality, monotonicity, and capping) and does not establish external empirical validity.
 

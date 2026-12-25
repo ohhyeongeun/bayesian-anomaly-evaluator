@@ -10,7 +10,7 @@ An open-source Python framework and companion academic paper integrating the **R
 - **Author:** Hyeon-Geun Oh (오현근)
 - **Affiliation:** Department of Cadastral Science, Cheongju University, Cheongju, Republic of Korea
 - **ORCID:** [https://orcid.org/0009-0007-6327-2520](https://orcid.org/0009-0007-6327-2520)
-- **Version:** `0.1.0` (`2026-12-19`)
+- **Version:** `0.2.0` (`2026-12-25`; Zenodo v0.2.0 to be issued after merge — v0.1.0 DOI still points to the previous model)
 
 ---
 
@@ -22,6 +22,8 @@ An open-source Python framework and companion academic paper integrating the **R
 - 사전등록·다중비교 보정(`C09`) 및 반증 가능성(`C10`) 기준을 추가하고, 상관성 감쇠 계수($\rho = 0.75$)와 항목별/축별 상한을 통해 과신과 이중 계산을 방지합니다.
 - 역사적 공개 사례 4건(Wow! Signal, 1I/'Oumuamua, Tabby's Star, `blc1`)을 JSON/YAML 템플릿으로 제공하며, 민감도 분석(사전확률 스윕, LOO, 몬테카를로)과 논문 원고(`paper/paper.tex`, `PAPER.md`)를 포함합니다.
 
+> **v0.2.0:** `artifact_share` ($f_A$, default 0.5) is a neutral assumption, not an empirical estimate; `artifact_share_sweep` over $f_A \in \{0.1, 0.25, 0.5, 0.75, 0.9\}$ is part of the default sensitivity output because the sign of $\log_{10}\mathrm{BF}$ can flip across that grid. C09 stays on the reality axis: the trials factor inflates the false-alarm (artifact) probability, so controlling it is evidence against artifacts, while saying nothing about natural vs. technological origin. A Zenodo v0.2.0 release will be issued after this change merges; the v0.1.0 DOI below still points to the previous model.
+>
 > **Changed since v0.1.0:** evidence that a signal is real (C01–C06, C09) and evidence that it is technological (C07, C08) are now separate axes of a three-class model (artifact, natural, technological). C10 is reported but no longer counts as evidence. The archived v0.1.0 release summed all criteria and graded Tabby's Star, a dust-explained case, as "very strong evidence" for technology.
 
 ---

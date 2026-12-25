@@ -3,7 +3,7 @@
 - **Author:** Hyeon-Geun Oh (오현근)
 - **Affiliation:** Department of Cadastral Science, Cheongju University, Cheongju, Republic of Korea
 - **ORCID:** https://orcid.org/0009-0007-6327-2520
-- **Version:** `0.1.0` (`2026-12-19`)
+- **Version:** `0.2.0` (`2026-12-25`; Zenodo v0.2.0 to be issued after merge — v0.1.0 DOI still points to the previous model)
 - **Repository:** https://github.com/ohhyeongeun/bayesian-anomaly-evaluator
 - **License:** Dual — `MIT` (software/code/tests) + `CC-BY-4.0` (paper/documentation/figures)
 
@@ -27,6 +27,17 @@ Claims of extraterrestrial technosignatures and extraordinary scientific anomali
 | 1I/'Oumuamua (2017) | 3.50 | `3.85e-05` | `+2.219` | `-0.405` | `-0.107` | `-0.49` | `7.82e-06` |
 | Tabby's Star (2016) | 1.50 | `7.66e-05` | `+3.293` | `-0.900` | `-0.599` | `-2.76` | `2.52e-06` |
 | blc1 (2020/2021) | 4.50 | `1.42e-09` | `-1.073` | `-1.170` | `-1.977` | `-9.10` | `1.06e-07` |
+
+**$f_A$ 민감도:** $f_A = 0.5$는 실증값이 아닌 중립 가정이며, $\log_{10}\mathrm{BF}$의 부호가 뒤집힐 수 있습니다.
+
+| Case | $f_A=0.1$ | $0.25$ | $0.5$ | $0.75$ | $0.9$ |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| Wow! Signal | `-0.03` | `-0.33` | `-0.60` | `-0.76` | `-0.83` |
+| 1I/'Oumuamua | `-0.36` | `-0.28` | `-0.11` | `+0.19` | `+0.57` |
+| Tabby's Star | `-0.85` | `-0.78` | `-0.60` | `-0.30` | `+0.10` |
+| blc1 | `-1.49` | `-1.74` | `-1.98` | `-2.13` | `-2.20` |
+
+`C09`(사전등록·다중비교)는 품질 축이 아니라 실재성 축에 둡니다. 시행 횟수(trial factor)는 거짓 경보, 즉 인공물 확률을 부풀리므로 이를 통제하는 것은 $A$에 대한 반대 증거이기 때문입니다. 다만 $N$ 대 $T$에 대해서는 아무것도 말하지 않습니다.
 
 위 결과는 **신호가 실재한다는 증거가 강해도(예: Tabby's Star, 'Oumuamua) 그것이 기술적 기원의 증거는 아님**을 보여줍니다. 네 사례 모두 기술 기원에 대한 베이즈 인자가 1보다 작습니다. 모든 기준을 한 값으로 더하던 v0.1.0에서는 먼지로 설명되는 Tabby's Star가 기술 기원의 "매우 강한 증거"($2\ln\mathrm{BF} = +12.23$)로 판정되는 오류가 있었습니다.
 

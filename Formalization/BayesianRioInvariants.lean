@@ -375,4 +375,73 @@ theorem bayesUpdate_complement_symmetry (p : OpenProb) (bf : PosBF) :
   rw [h1, h2]
   rw [Nat.add_comm ((p.den - p.num) * bf.den) (p.num * bf.num)]
 
+
+/-! ### 4. Three-Class Combination: Saturation Bound and Monotonicity
+
+    `threeClassBF f lr lo = lr * lo / (f + (1 - f) * lr)` in exact rationals,
+    where `f = f.num / f.den` is the artifact share of the null prior.
+    In log10 terms the saturation bound below is
+    `log10 BF <= log10 lo - log10 (1 - f)`. -/
+
+/-- Exact three-class Bayes factor `L_R * L_O / (f_A + (1 - f_A) * L_R)`. -/
+def threeClassBF (f : OpenProb) (lr lo : PosBF) : PosBF :=
+  ⟨f.den * lr.num * lo.num,
+   lo.den * (f.num * lr.den + (f.den - f.num) * lr.num),
+   Nat.mul_pos (Nat.mul_pos (Nat.lt_trans f.hgt f.hlt) lr.hnum) lo.hnum,
+   Nat.mul_pos lo.hden (Nat.add_pos_left (Nat.mul_pos f.hgt lr.hden) _)⟩
+
+/-- Saturation bound: `BF <= L_O / (1 - f_A)`, however strong the reality
+    evidence `L_R` is. -/
+theorem threeClassBF_le_saturation (f : OpenProb) (lr lo : PosBF) :
+    PosBF.le (threeClassBF f lr lo)
+      ⟨lo.num * f.den, lo.den * (f.den - f.num),
+       Nat.mul_pos lo.hnum (Nat.lt_trans f.hgt f.hlt),
+       Nat.mul_pos lo.hden (Nat.sub_pos_of_lt f.hlt)⟩ := by
+  unfold PosBF.le threeClassBF
+  dsimp
+  have hcore : lr.num * (f.den - f.num) ≤
+      f.num * lr.den + (f.den - f.num) * lr.num := by
+    have h : lr.num * (f.den - f.num) = (f.den - f.num) * lr.num := Nat.mul_comm _ _
+    omega
+  have hmul := Nat.mul_le_mul_left (f.den * lo.num * lo.den) hcore
+  have hleft : f.den * lr.num * lo.num * (lo.den * (f.den - f.num)) =
+      (f.den * lo.num * lo.den) * (lr.num * (f.den - f.num)) := by ac_rfl
+  have hright : lo.num * f.den *
+        (lo.den * (f.num * lr.den + (f.den - f.num) * lr.num)) =
+      (f.den * lo.num * lo.den) *
+        (f.num * lr.den + (f.den - f.num) * lr.num) := by ac_rfl
+  rw [hleft, hright]
+  exact hmul
+
+/-- Monotonicity in reality evidence: stronger `L_R` never lowers the
+    three-class Bayes factor. -/
+theorem threeClassBF_mono_reality (f : OpenProb) {lr1 lr2 : PosBF} (lo : PosBF)
+    (h : PosBF.le lr1 lr2) :
+    PosBF.le (threeClassBF f lr1 lo) (threeClassBF f lr2 lo) := by
+  unfold PosBF.le threeClassBF at *
+  dsimp
+  have hcore : lr1.num * (f.num * lr2.den + (f.den - f.num) * lr2.num) ≤
+      lr2.num * (f.num * lr1.den + (f.den - f.num) * lr1.num) := by
+    have h1 : f.num * (lr1.num * lr2.den) ≤ f.num * (lr2.num * lr1.den) :=
+      Nat.mul_le_mul_left f.num h
+    have e1 : lr1.num * (f.num * lr2.den + (f.den - f.num) * lr2.num) =
+        f.num * (lr1.num * lr2.den) + (f.den - f.num) * (lr1.num * lr2.num) := by
+      rw [Nat.mul_add]; congr 1 <;> ac_rfl
+    have e2 : lr2.num * (f.num * lr1.den + (f.den - f.num) * lr1.num) =
+        f.num * (lr2.num * lr1.den) + (f.den - f.num) * (lr1.num * lr2.num) := by
+      rw [Nat.mul_add]; congr 1 <;> ac_rfl
+    rw [e1, e2]
+    exact Nat.add_le_add_right h1 _
+  have hmul := Nat.mul_le_mul_left (f.den * lo.num * lo.den) hcore
+  have hleft : f.den * lr1.num * lo.num *
+        (lo.den * (f.num * lr2.den + (f.den - f.num) * lr2.num)) =
+      (f.den * lo.num * lo.den) *
+        (lr1.num * (f.num * lr2.den + (f.den - f.num) * lr2.num)) := by ac_rfl
+  have hright : f.den * lr2.num * lo.num *
+        (lo.den * (f.num * lr1.den + (f.den - f.num) * lr1.num)) =
+      (f.den * lo.num * lo.den) *
+        (lr2.num * (f.num * lr1.den + (f.den - f.num) * lr1.num)) := by ac_rfl
+  rw [hleft, hright]
+  exact hmul
+
 end BayesianRio
