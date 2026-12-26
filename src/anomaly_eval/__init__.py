@@ -10,6 +10,8 @@ from anomaly_eval.bayesian import (
     CriterionUpdate,
     EvaluationResult,
     SensitivityResult,
+    artifact_share_sweep,
+    combine_log10_bf,
     evaluate_case,
     interpret_bayes_factor,
     leave_one_out_sensitivity,
@@ -26,7 +28,7 @@ from anomaly_eval.rubric import (
     rio2_credibility_from_abc,
 )
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 __all__ = [
     "__version__",
     "CRITERIA",
@@ -38,6 +40,8 @@ __all__ = [
     "CriterionUpdate",
     "EvaluationResult",
     "SensitivityResult",
+    "artifact_share_sweep",
+    "combine_log10_bf",
     "compute_rio2_q",
     "evaluate_case",
     "interpret_bayes_factor",

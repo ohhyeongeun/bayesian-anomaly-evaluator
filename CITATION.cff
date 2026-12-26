@@ -8,9 +8,9 @@ authors:
     name-suffix: ""
     orcid: "https://orcid.org/0009-0007-6327-2520"
     affiliation: "Department of Cadastral Science, Cheongju University, Cheongju, Republic of Korea"
-version: "0.1.0"
-date-released: "2026-12-19"
-license: "CC-BY-4.0"
+version: "0.2.0"
+date-released: "2026-12-25"
+license: "MIT"
 repository-code: "https://github.com/ohhyeongeun/bayesian-anomaly-evaluator"
 keywords:
   - "Bayesian inference"

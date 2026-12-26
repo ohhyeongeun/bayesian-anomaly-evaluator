@@ -3,6 +3,7 @@
 \usepackage[a4paper,margin=22mm]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
+\usepackage{lmodern}
 \usepackage{mathptmx}
 \usepackage{amsmath,amssymb,mathtools}
 \usepackage{booktabs}
@@ -36,14 +37,14 @@
   \small Repository: \href{https://github.com/ohhyeongeun/bayesian-anomaly-evaluator}{https://github.com/ohhyeongeun/bayesian-anomaly-evaluator}
 }
 
-\date{December 19, 2026 \quad (Preprint v0.1.0)}
+\date{December 25, 2026 \quad (Preprint, v0.2.0; no version-specific DOI assigned)}
 
 \setlength{\emergencystretch}{3em}
 \begin{document}
 \maketitle
 
 \begin{abstract}
-Claims of extraterrestrial technosignatures and other extraordinary scientific anomalies frequently suffer from polarized public reception, base-rate neglect, and inconsistent evidential standards. The Rio scale \citep{almar2011discovery} and its revision Rio 2.0 \citep{forgan2019rio2} established an influential paradigm separating \emph{consequence} ($Q$) from \emph{credibility} ($\delta$). However, practical implementations still lack explicit Bayesian likelihood-ratio accounting, safeguards against correlated double-counting across evaluation criteria, and reproducible uncertainty quantification. Here we present \texttt{bayesian-anomaly-evaluator}, an open-source Python software package and companion methodological framework that formalizes a 10-criterion anomaly evaluation rubric spanning Rio 2.0's observational, instrumental, and natural-exclusion dimensions alongside explicit epistemic controls for pre-registration and falsifiability \citep{ioannidis2005false,wagenmakers2011psi}. Each criterion yields a capped, correlation-damped elicited $\log_{10}$ pseudo-likelihood ratio (an ordinal/linear rubric mapping rather than a generative forward-model likelihood ratio) aggregated sequentially onto an explicit prior probability $P(H_1)$, producing both Rio 2.0 proxy metrics and a Bayesian-Calibrated Rio Index ($R_{\mathrm{Bayes}} = Q \times P(H_1 \mid D)$). We demonstrate the workflow on four illustrative historical cases---the Wow! signal \citep{harp2020wow}, 1I/2017~U1 ('Oumuamua) \citep{meech2017oumuamua,micheli2018oumuamua,bialy2018oumuamua}, KIC~8462852 (Tabby's Star) \citep{boyajian2016kic}, and Breakthrough Listen candidate \texttt{blc1} \citep{sheikh2021blc1}---showing how high-significance astrophysical detections can still yield low posterior technosignature probabilities ($P < 0.005$) under a skeptical prior ($p_0 = 10^{-5}$). All software, case files, tests, and figure-generation scripts are openly available under a dual license (MIT for software; CC-BY-4.0 for manuscript and figures).
+Claims of extraterrestrial technosignatures and other extraordinary scientific anomalies frequently suffer from polarized public reception, base-rate neglect, and inconsistent evidential standards. The Rio scale \citep{almar2011discovery} and its revision Rio 2.0 \citep{forgan2019rio2} established an influential paradigm separating \emph{consequence} ($Q$) from \emph{credibility} ($\delta$). However, practical implementations still lack explicit Bayesian likelihood-ratio accounting, safeguards against correlated double-counting across evaluation criteria, and reproducible uncertainty quantification. Here we present \texttt{bayesian-anomaly-evaluator}, an open-source Python software package and companion methodological framework that formalizes a 10-criterion anomaly evaluation rubric spanning Rio 2.0's observational, instrumental, and natural-exclusion dimensions alongside explicit epistemic controls for pre-registration and falsifiability \citep{ioannidis2005false,wagenmakers2011psi}. Each criterion yields a capped, correlation-damped elicited $\log_{10}$ pseudo-likelihood ratio (an ordinal/linear rubric mapping rather than a generative forward-model likelihood ratio) assigned to one of two axes: whether the signal is real rather than an artifact, and, given a real signal, whether its origin is technological rather than natural. The two axes are combined in a three-class (artifact, natural, technological) update of an explicit prior probability $P(H_1)$, so that measurement quality alone cannot count as evidence for technology. The package produces both Rio 2.0 proxy metrics and a Bayesian-Calibrated Rio Index ($R_{\mathrm{Bayes}} = Q \times P(H_1 \mid D)$). We demonstrate the workflow on four illustrative historical cases---the Wow! signal \citep{harp2020wow}, 1I/2017~U1 ('Oumuamua) \citep{meech2017oumuamua,micheli2018oumuamua,bialy2018oumuamua}, KIC~8462852 (Tabby's Star) \citep{boyajian2016kic,boyajian2018dips}, and Breakthrough Listen candidate \texttt{blc1} \citep{sheikh2021blc1}---showing that high-significance astrophysical detections can be strong evidence for a real signal while leaving the technosignature probability at or below its skeptical prior ($p_0 = 10^{-5}$). All software, case files, tests, and figure-generation scripts are openly available under a dual license (MIT for software; CC-BY-4.0 for manuscript and figures).
 \end{abstract}
 
 \textbf{Keywords:} Bayesian inference, Rio Scale, SETI, technosignatures, anomaly evaluation, Bayes factors, base-rate neglect
@@ -61,7 +62,7 @@ Despite these advances, three practical gaps remain when translating conceptual 
   \item \textbf{Lack of sensitivity propagation.} Single-point scores obscure how strongly a conclusion depends on the chosen prior, an individual criterion, or inter-rater scoring variance.
 \end{enumerate}
 
-To address these gaps, we develop \texttt{bayesian-anomaly-evaluator} v0.1.0, pairing a formal 10-criterion rubric with calibrated sequential Bayesian likelihood-ratio updating, sensitivity analysis, and an automated command-line interface (CLI).
+To address these gaps, we develop \texttt{bayesian-anomaly-evaluator}, pairing a formal 10-criterion rubric with calibrated three-class Bayesian updating, sensitivity analysis, and an automated command-line interface (CLI).
 
 \section{Mathematical Framework}
 
@@ -82,44 +83,50 @@ Table~\ref{tab:rubric} defines the 10 rubric criteria ($c_1, \dots, c_{10}$) org
 
 \begin{table}[!htbp]
 \centering
-\caption{The 10-criterion anomaly evaluation rubric and default maximum single-criterion $\log_{10}(\mathrm{LR})$ magnitudes ($\alpha_i$). Source: author's rubric, extending Rio 2.0 \citep{forgan2019rio2}.}
+\caption{The 10-criterion anomaly evaluation rubric and default maximum single-criterion $\log_{10}(\mathrm{LR})$ magnitudes ($\alpha_i$). Criteria on the Quality axis are reported but do not update the odds. Source: author's rubric, extending Rio 2.0 \citep{forgan2019rio2}.}
 \label{tab:rubric}
 \small
-\begin{tabularx}{\linewidth}{l c X c}
+\begin{tabularx}{\linewidth}{l c X c c}
 \toprule
-ID & Sec. & Criterion Name & $\alpha_i$ \\
+ID & Sec. & Criterion Name & Axis & $\alpha_i$ \\
 \midrule
-C01 & A & Signal-to-Noise \& Measurement Precision & 0.8 \\
-C02 & A & Temporal Persistence \& Repeatability & 1.0 \\
-C03 & A & Independent Multi-Instrument Verification & 1.2 \\
-C04 & B & Instrumental Diagnostics \& Control Checks & 1.0 \\
-C05 & B & Data-Pipeline Transparency \& Reproducibility & 0.7 \\
-C06 & C & Anthropogenic \& RFI Exclusion & 1.3 \\
-C07 & C & Natural-Model Exhaustion & 1.2 \\
-C08 & C & Extraordinary-Hypothesis Specificity & 1.0 \\
-C09 & D & Pre-Registration \& Look-Elsewhere Control & 0.9 \\
-C10 & D & Falsifiability \& Discriminative Predictions & 0.7 \\
+C01 & A & Signal-to-Noise \& Measurement Precision & Reality & 0.8 \\
+C02 & A & Temporal Persistence \& Repeatability & Reality & 1.0 \\
+C03 & A & Independent Multi-Instrument Verification & Reality & 1.2 \\
+C04 & B & Instrumental Diagnostics \& Control Checks & Reality & 1.0 \\
+C05 & B & Data-Pipeline Transparency \& Reproducibility & Reality & 0.7 \\
+C06 & C & Anthropogenic \& RFI Exclusion & Reality & 1.3 \\
+C07 & C & Natural-Model Exhaustion & Origin & 1.2 \\
+C08 & C & Extraordinary-Hypothesis Specificity & Origin & 1.0 \\
+C09 & D & Pre-Registration \& Look-Elsewhere Control & Reality & 0.9 \\
+C10 & D & Falsifiability \& Discriminative Predictions & Quality & 0.7 \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\subsection{Calibrated Sequential Bayesian Updating}
+\subsection{Calibrated Three-Class Bayesian Updating}
 
-Let $H_1$ denote the extraordinary/technosignature hypothesis and $H_0$ denote the composite mundane (instrumental, anthropogenic, or natural) null hypothesis. Note that $\mathrm{BF}_{\mathrm{cal}}$ below is an \emph{elicited pseudo--Bayes factor} produced by a linear/ordinal mapping of rubric scores onto $\log_{10}$ odds increments, not a generative likelihood ratio $p(D\mid H_1)/p(D\mid H_0)$ derived from an observational forward model. Given a raw score $s_i$ and weight $w_i$, the raw $\log_{10}$ pseudo-likelihood ratio contributed by criterion $i$ is
+Let $T$ (equivalently $H_1$) denote a real signal of technological origin, $N$ a real signal of natural origin, and $A$ an instrumental artifact or terrestrial interference; the composite null is $H_0 = A \cup N$. The distinction matters because evidence that a signal is real separates $\{N, T\}$ from $A$ but is silent on $N$ versus $T$. Note that $\mathrm{BF}_{\mathrm{cal}}$ below is an \emph{elicited pseudo--Bayes factor} produced by a linear/ordinal mapping of rubric scores onto $\log_{10}$ odds increments, not a generative likelihood ratio $p(D\mid H_1)/p(D\mid H_0)$ derived from an observational forward model. Given a raw score $s_i$ and weight $w_i$, the raw $\log_{10}$ pseudo-likelihood ratio contributed by criterion $i$ is
 \begin{equation}
   \ell_i^{\mathrm{raw}} = \alpha_i \, w_i \left(\frac{s_i - s_0}{5.0}\right), \qquad s_0 = 5.0.
 \end{equation}
-To prevent a single subjective criterion or correlated cluster of criteria from dominating posterior odds, we apply (i) per-criterion capping at $L_{\max,\mathrm{item}}$ (default $1.5$), (ii) a correlation-attenuation factor $\rho \in (0, 1]$ (default $0.75$), and (iii) a total cap $L_{\max,\mathrm{total}}$ (default $8.0$):
+Each criterion belongs to one axis (Table~\ref{tab:rubric}): $\mathcal{R}$ (reality: real versus artifact), $\mathcal{O}$ (origin: technological versus natural), or quality, which does not update the odds because a claim being testable is not evidence that it is true. To prevent a single subjective criterion or correlated cluster of criteria from dominating posterior odds, we apply (i) per-criterion capping at $L_{\max,\mathrm{item}}$ (default $1.5$), (ii) a correlation-attenuation factor $\rho \in (0, 1]$ (default $0.75$), and (iii) a cap $L_{\max,\mathrm{total}}$ on each axis (default $8.0$):
 \begin{equation}
   \ell_i^{\mathrm{cap}} = \operatorname{clip}\!\left(\ell_i^{\mathrm{raw}},\, -L_{\max,\mathrm{item}},\, L_{\max,\mathrm{item}}\right), \qquad
-  \log_{10} \mathrm{BF}_{\mathrm{cal}} = \operatorname{clip}\!\left(\rho \sum_{i=1}^{10} \ell_i^{\mathrm{cap}},\, -L_{\max,\mathrm{total}},\, L_{\max,\mathrm{total}}\right).
+  \log_{10} L_k = \operatorname{clip}\!\left(\rho \sum_{i \in k} \ell_i^{\mathrm{cap}},\, -L_{\max,\mathrm{total}},\, L_{\max,\mathrm{total}}\right), \quad k \in \{\mathcal{R}, \mathcal{O}\}.
 \end{equation}
+With $f_A = P(A \mid H_0)$ the share of the null prior held by artifacts (default $0.5$), the likelihoods relative to $A$ are $1$ for $A$, $L_{\mathcal{R}}$ for $N$, and $L_{\mathcal{R}} L_{\mathcal{O}}$ for $T$, so the Bayes factor of $T$ against the composite null is
+\begin{equation}
+  \mathrm{BF}_{\mathrm{cal}} = \frac{L_{\mathcal{R}}\, L_{\mathcal{O}}}{f_A + (1 - f_A)\, L_{\mathcal{R}}}.
+  \label{eq:threeclass}
+\end{equation}
+As $L_{\mathcal{R}} \to \infty$ this saturates at $L_{\mathcal{O}} / (1 - f_A)$: establishing that a signal is real can raise the odds of technology only by the factor gained from ruling out artifacts, a factor of $2$ at the default $f_A$.
 Starting from an explicit prior probability $p_0 = P(H_1) \in (0, 1)$ (default $p_0 = 10^{-5}$ for extraordinary technosignature claims), the posterior odds and posterior probability follow Bayes' rule in log-odds form:
 \begin{equation}
   \log_{10} O_{\mathrm{post}} = \log_{10}\!\left(\frac{p_0}{1 - p_0}\right) + \log_{10} \mathrm{BF}_{\mathrm{cal}}, \qquad
   P(H_1 \mid D) = \frac{1}{1 + 10^{-\log_{10} O_{\mathrm{post}}}}.
 \end{equation}
-Following \citet{jeffreys1961theory} and \citet{kass1995bayes}, evidential strength is classified using $2\ln(\mathrm{BF}_{\mathrm{cal}}) = 2\ln(10)\log_{10}\mathrm{BF}_{\mathrm{cal}}$ into four standard bands: $[0, 2)$ (\emph{barely worth mentioning}), $[2, 6)$ (\emph{positive}), $[6, 10)$ (\emph{strong}), and $[10, \infty)$ (\emph{very strong}). Finally, the Bayesian-Calibrated Rio Index replaces the heuristic $\delta_{\mathrm{Rio2}}$ with the calibrated posterior probability:
+Following \citet{jeffreys1961theory} and \citet{kass1995bayes}, evidential strength is classified using $2\ln(\mathrm{BF}_{\mathrm{cal}}) = 2\ln(10)\log_{10}\mathrm{BF}_{\mathrm{cal}}$ into four standard bands: $[0, 2)$ (\emph{barely worth mentioning}), $[2, 6)$ (\emph{positive}), $[6, 10)$ (\emph{strong}), and $[10, \infty)$ (\emph{very strong}). The Bayesian-Calibrated Rio Index replaces the heuristic $\delta_{\mathrm{Rio2}}$ with the calibrated posterior probability:
 \begin{equation}
   R_{\mathrm{Bayes}} = Q \times P(H_1 \mid D), \qquad J_{\mathrm{Bayes}} = \operatorname{clip}\!\left(2\log_{10} P(H_1 \mid D) + 10,\, 0,\, 10\right).
 \end{equation}
@@ -133,44 +140,44 @@ The software implements three diagnostic checks: (1) a \emph{prior sweep} evalua
 The reference implementation is organized as a modular, dependency-light Python package (\texttt{src/\allowbreak{}anomaly\_\allowbreak{}eval/}) requiring only \texttt{numpy} and \texttt{Py\allowbreak{}YAML}:
 \begin{itemize}
   \item \texttt{rubric.\allowbreak{}py}: Formal definitions of C01--C10, Rio 2.0 consequence/credibility helpers, and strict input validation.
-  \item \texttt{bayesian.\allowbreak{}py}: Calibrated sequential updating, numerically stable odds-to-probability transforms, Kass--Raftery grading, prior sweep, LOO influence, and Monte Carlo propagation.
+  \item \texttt{bayesian.\allowbreak{}py}: Calibrated three-class updating, numerically stable odds-to-probability transforms, Kass--Raftery grading, prior sweep, LOO influence, and Monte Carlo propagation.
   \item \texttt{io.\allowbreak{}py}: JSON/YAML case-study loader and structured Markdown/JSON report formatters.
   \item \texttt{cli.\allowbreak{}py}: Command-line entry point \texttt{anomaly-eval} supporting \texttt{--prior}, \texttt{--damping}, \texttt{--sensitivity}, and \texttt{--format \{markdown,json\}}.
 \end{itemize}
-All core functions are covered by a 16-test \texttt{pytest} suite (\texttt{tests/\allowbreak{}test\_\allowbreak{}evaluator.\allowbreak{}py}) verifying neutral invariance, monotonicity, anti-bias capping, zero-weight invariance, validation errors, deterministic sensitivity analysis, example case loading, and CLI output integrity (16/16 passed).
+All core functions are covered by a 22-test \texttt{pytest} suite (\texttt{tests/\allowbreak{}test\_\allowbreak{}evaluator.\allowbreak{}py}) verifying neutral invariance, monotonicity, anti-bias capping, zero-weight invariance, agreement with an explicit three-class posterior, the bound on reality-only evidence, validation errors, deterministic sensitivity analysis, example case loading, and CLI output integrity (21/21 passed).
 
 \section{Illustrative Historical Case Studies}
 
-To demonstrate the framework on well-documented public anomalies, we encode four \emph{illustrative} case files synthesized from peer-reviewed literature: the 1977 Wow! signal \citep{harp2020wow}, interstellar object 1I/2017~U1 ('Oumuamua) \citep{meech2017oumuamua,micheli2018oumuamua,bialy2018oumuamua}, KIC~8462852 (Tabby's Star) \citep{boyajian2016kic}, and Breakthrough Listen candidate \texttt{blc1} \citep{sheikh2021blc1}. These scores are pedagogical demonstrations rather than community consensus values.
+To demonstrate the framework on well-documented public anomalies, we encode four \emph{illustrative} case files synthesized from peer-reviewed literature: the 1977 Wow! signal \citep{harp2020wow}, interstellar object 1I/2017~U1 ('Oumuamua) \citep{meech2017oumuamua,micheli2018oumuamua,bialy2018oumuamua}, KIC~8462852 (Tabby's Star) \citep{boyajian2016kic,boyajian2018dips}, and Breakthrough Listen candidate \texttt{blc1} \citep{sheikh2021blc1}. For the Wow! signal, a 2025 reanalysis revises the frequency to $1420.726 \pm 0.005$\,MHz and favors a natural hydrogen-cloud origin \citep{mendez2025wow}. For 'Oumuamua, \emph{Spitzer} obtained only an upper limit \citep{trilling2018spitzer}, and outgassing of radiolytic H$_2$ offers a natural explanation of the acceleration \citep{bergner2023h2}. These scores are pedagogical demonstrations rather than community consensus values.
 
 \begin{table}[!htbp]
 \centering
-\caption{Summary evaluation of four illustrative historical cases under default calibration ($p_0 = 10^{-5}$, $\rho = 0.75$). Monte Carlo intervals use $N = 2000$, $\sigma_s = 1.0$. Source: author's calculations.}
+\caption{Summary evaluation of four illustrative historical cases under default calibration ($p_0 = 10^{-5}$, $\rho = 0.75$, $f_A = 0.5$). Monte Carlo intervals use $N = 2000$, $\sigma_s = 1.0$. Source: author's calculations.}
 \label{tab:cases}
 \resizebox{\linewidth}{!}{%
-\begin{tabular}{l c c c c c c c}
+\begin{tabular}{l c c c c c c c c}
 \toprule
-Case Study & $Q$ & $R_{\mathrm{Rio2}}$ & $\log_{10}\mathrm{BF}_{\mathrm{raw}}$ & $\log_{10}\mathrm{BF}_{\mathrm{cal}}$ & $2\ln\mathrm{BF}$ & $P(H_1 \mid D)$ & MC 90\% Interval \\
+Case Study & $Q$ & $R_{\mathrm{Rio2}}$ & $\log_{10}L_{\mathcal{R}}$ & $\log_{10}L_{\mathcal{O}}$ & $\log_{10}\mathrm{BF}_{\mathrm{cal}}$ & $2\ln\mathrm{BF}$ & $P(H_1 \mid D)$ & MC 90\% Interval \\
 \midrule
-Wow! Signal (1977) & 1.50 & $9.57 \times 10^{-9}$ & $-1.170$ & $-0.877$ & $-4.04$ & $1.33 \times 10^{-6}$ & $[3.35 \times 10^{-7},\, 7.39 \times 10^{-6}]$ \\
-1I/'Oumuamua (2017) & 3.50 & $3.85 \times 10^{-5}$ & $+2.482$ & $+1.862$ & $+8.57$ & $7.26 \times 10^{-4}$ & $[1.27 \times 10^{-4},\, 3.94 \times 10^{-3}]$ \\
-Tabby's Star (2016) & 1.50 & $7.66 \times 10^{-5}$ & $+3.541$ & $+2.656$ & $+12.23$ & $4.51 \times 10^{-3}$ & $[7.80 \times 10^{-4},\, 2.28 \times 10^{-2}]$ \\
-blc1 (2020/2021) & 4.50 & $1.42 \times 10^{-9}$ & $-2.500$ & $-1.875$ & $-8.63$ & $1.33 \times 10^{-7}$ & $[3.08 \times 10^{-8},\, 8.14 \times 10^{-7}]$ \\
+Wow! Signal (1977) & 1.50 & $9.57 \times 10^{-9}$ & $-1.346$ & $+0.468$ & $-0.596$ & $-2.74$ & $2.54 \times 10^{-6}$ & $[6.52 \times 10^{-7},\, 1.23 \times 10^{-5}]$ \\
+1I/'Oumuamua (2017) & 3.50 & $3.85 \times 10^{-5}$ & $+2.219$ & $-0.405$ & $-0.107$ & $-0.49$ & $7.82 \times 10^{-6}$ & $[3.19 \times 10^{-6},\, 1.85 \times 10^{-5}]$ \\
+Tabby's Star (2016) & 1.50 & $7.66 \times 10^{-5}$ & $+3.293$ & $-0.900$ & $-0.599$ & $-2.76$ & $2.52 \times 10^{-6}$ & $[1.05 \times 10^{-6},\, 5.98 \times 10^{-6}]$ \\
+blc1 (2020/2021) & 4.50 & $1.42 \times 10^{-9}$ & $-1.073$ & $-1.170$ & $-1.977$ & $-9.10$ & $1.06 \times 10^{-7}$ & $[2.65 \times 10^{-8},\, 5.22 \times 10^{-7}]$ \\
 \bottomrule
 \end{tabular}%
 }
 \end{table}
 
-Table~\ref{tab:cases} and Figure~\ref{fig:seq_bf} reveal two key structural insights. First, \texttt{blc1} ($\log_{10}\mathrm{BF}_{\mathrm{cal}} = -1.875$) and the Wow! signal ($\log_{10}\mathrm{BF}_{\mathrm{cal}} = -0.877$) both move decisively \emph{below} the prior probability $p_0 = 10^{-5}$, driven by terrestrial intermodulation attribution (C06, LOO $\Delta = -0.878$) for \texttt{blc1} and lack of independent multi-instrument confirmation (C03, LOO $\Delta = -0.810$) for Wow!. Second, although Tabby's Star ($\log_{10}\mathrm{BF}_{\mathrm{cal}} = +2.656$) and 'Oumuamua ($\log_{10}\mathrm{BF}_{\mathrm{cal}} = +1.862$) accrue positive-to-strong calibrated Bayes factors due to exceptional measurement precision and multi-observatory tracking (C01--C06), their posterior probabilities remain strictly below $0.5\%$ under $p_0 = 10^{-5}$.
+Table~\ref{tab:cases} and Figure~\ref{fig:seq_bf} reveal two structural insights. First, the two axes separate cases that a single score would merge. Tabby's Star ($\log_{10}L_{\mathcal{R}} = +3.293$) and 'Oumuamua ($+2.219$) are well-established real phenomena, yet their origin evidence is negative ($-0.900$ and $-0.405$), so their calibrated Bayes factors fall slightly \emph{below} unity ($2\ln\mathrm{BF} = -2.76$, positive evidence for $H_0$; and $-0.49$, barely worth mentioning). Second, the Wow! signal and \texttt{blc1} fall below the prior mainly because their reality is in doubt: lack of independent multi-instrument confirmation for Wow! (C03, LOO $\Delta = -0.718$), and terrestrial intermodulation for \texttt{blc1} (C06, LOO $\Delta = -0.698$) together with a full mundane explanation (C07, LOO $\Delta = -0.720$). At the default $f_A=0.5$, none of the four illustrative cases favors technology against the composite null. At $f_A=0.9$, this comparison reverses for 'Oumuamua and Tabby's Star without changing their origin evidence $L_{\mathcal{O}}$.
 
 \begin{figure}[!htbp]
   \centering
   \includegraphics[width=0.92\linewidth]{../simulations/figures/fig1_sequential_bf.pdf}
-  \caption{Sequential Bayesian evidence trajectory ($\log_{10}\mathrm{BF}_{10}$) across criteria C01--C10 for the four illustrative historical cases. Notice how negative updates in C06--C08 (natural/RFI explanations) reverse gains accumulated in C01--C05. Source: author's calculations.}
+  \caption{Sequential Bayesian evidence trajectory ($\log_{10}\mathrm{BF}_{10}$) across criteria C01--C10 for the four illustrative historical cases. Reality criteria (C01--C06, C09) cannot distinguish natural from technological origins. Before origin criteria (C07--C08) contribute, the composite-null log factor is bounded above by $-\log_{10}(1-f_A)\approx 0.30$ at the default $f_A=0.5$. Source: author's calculations.}
   \label{fig:seq_bf}
 \end{figure}
 
-Figure~\ref{fig:prior} plots the prior-sensitivity curve across eight orders of magnitude ($p_0 \in [10^{-9}, 10^{-1}]$). Even the highest-scoring illustrative case (Tabby's Star) requires $p_0 \gtrsim 2.2 \times 10^{-3}$ to surpass a $50\%$ posterior probability---illustrating how base-rate neglect explains much of the disagreement between skeptical and optimistic assessments of the same observations.
+Figure~\ref{fig:prior} plots the prior-sensitivity curve across eight orders of magnitude ($p_0 \in [10^{-9}, 10^{-1}]$). With the default $f_A=0.5$, every calibrated Bayes factor is below unity, so no case raises the prior at any $p_0$; the curves differ only in how far they fall below it. A reader who starts from a high prior still ends with a high posterior, which illustrates how the choice of base rate explains much of the disagreement between skeptical and optimistic assessments of the same observations.
 
 \begin{figure}[!htbp]
   \centering
@@ -190,23 +197,23 @@ Figure~\ref{fig:damp} illustrates the regularizing effect of the correlation-dam
 
 \section{Discussion, Limitations, and Future Work}
 
-The additive log-odds decomposition used in v0.1.0 is transparent and auditable, yet our Tabby's Star and 'Oumuamua case studies expose an important architectural nuance: high scores on \emph{signal reality} and \emph{non-RFI status} (C01--C06) can elevate $\log_{10}\mathrm{BF}_{\mathrm{cal}}$ even when \emph{technosignature specificity} (C07--C08) is low. This occurs because the composite null $H_0$ pools instrumental artifacts with natural astrophysical phenomena. A natural extension for v0.2 is a \emph{hierarchical three-class Bayes factor} separating (1) instrumental/RFI, (2) novel natural astrophysics, and (3) technological/extraordinary origins, paired with multiplicative gating so that reality scores alone cannot inflate artificial-origin evidence.
+Version 0.1.0 summed all ten criteria into a single Bayes factor. High scores on \emph{signal reality} (C01--C06) then counted as evidence for technology, and Tabby's Star, a case explained by dust, was graded as ``very strong evidence'' for $H_1$ ($2\ln\mathrm{BF} = +12.23$). The three-class form of Eq.~\eqref{eq:threeclass} separates the origin comparison from evidence against the artifact class. The latter can still raise the composite-null Bayes factor, by up to a factor of two at the default artifact share when origin evidence is neutral. C09 (pre-registration and look-elsewhere control) is assigned to the reality axis rather than the quality axis: the trials factor inflates the false-alarm (artifact) probability, so controlling it is evidence against $A$, while remaining silent on $N$ versus $T$. The default $f_A = 0.5$ is a neutral assumption, not an empirical estimate, and the sign of $\log_{10}\mathrm{BF}_{\mathrm{cal}}$ can flip across $f_A \in \{0.1, 0.25, 0.5, 0.75, 0.9\}$ (e.g.\ 'Oumuamua: $-0.36$ to $+0.57$; Tabby's Star: $-0.85$ to $+0.10$), so this sweep is part of the default sensitivity output. The result still depends on $f_A$, the assumed split of the null prior between artifacts and natural phenomena, which is a judgment that evaluators should state and vary; it shifts $\log_{10}\mathrm{BF}_{\mathrm{cal}}$ for a well-established signal by $-\log_{10}(1 - f_A)$.
 
 Three additional limitations merit explicit acknowledgment. First, the default likelihood-ratio weights ($\alpha_i$) and damping factor ($\rho = 0.75$) are heuristic calibration choices rather than empirically fitted parameters; calibrating them against a larger corpus of resolved false-positive candidates and blind multi-rater scoring studies (measuring inter-rater reliability via ICC or Krippendorff's $\alpha$) is essential future work. Second, the four included case studies are illustrative demonstrations derived from published summaries and should not be cited as authoritative community consensus ratings. Third, while the framework originated in technosignature evaluation, generalizing the rubric to medical, geophysical, or UAP sensor studies \citep{nasa2023uap} requires domain-specific recalibration of $Q$ and $p_0$. Finally, any companion Lean~4 formalization in the repository certifies only internal discrete-model invariants (bounds, neutrality, monotonicity, and capping) and does not establish external empirical validity.
 
 \section{Conclusion}
 
-By uniting the consequence-credibility separation of Rio 2.0 with calibrated sequential Bayesian likelihood-ratio updating, \texttt{bayesian-anomaly-evaluator} provides a transparent, testable, and open-source tool for disciplining extraordinary scientific claims. Making priors, capping rules, and sensitivity bounds explicit shifts debate from rhetorical disputes over certainty toward auditable quantitative assumptions.
+By uniting the consequence-credibility separation of Rio 2.0 with calibrated three-class Bayesian updating, \texttt{bayesian-anomaly-evaluator} provides a transparent, testable, and open-source tool for disciplining extraordinary scientific claims. Making priors, capping rules, and sensitivity bounds explicit shifts debate from rhetorical disputes over certainty toward auditable quantitative assumptions.
 
 \section*{AI-Assistance Disclosure}
 
 Generative AI tools were used during software engineering assistance, unit-test scaffolding, BibTeX formatting verification, and English-language manuscript drafting/editing. All scientific framing, methodological decisions, citation checks, code verification, and final approval remain the sole responsibility of the author (Hyeon-Geun Oh).
 
+\medskip\noindent In the revision of 26 December 2026, Claude (Anthropic) was used to check the bibliographic records against Crossref, to compile the Lean file (Lean 4.37.1, exit code 0), and to draft the added source notes.
+
 \section*{Data and Code Availability}
 
-All source code, JSON/YAML case studies, unit tests, figure-generation scripts, and LaTeX manuscript sources are openly available at \url{https://github.com/ohhyeongeun/bayesian-anomaly-evaluator} (version 0.1.0). Software and scripts are licensed under the MIT License; the manuscript, documentation, and generated figures are licensed under CC-BY-4.0.
-
-\medskip\noindent In the revision of 26 December 2026, Claude (Anthropic) was used to check the bibliographic records against Crossref, to compile the Lean file (Lean 4.37.1, exit code 0), and to draft the added source notes.
+All source code, JSON/YAML case studies, unit tests, figure-generation scripts, and LaTeX manuscript sources are openly available at \url{https://github.com/ohhyeongeun/bayesian-anomaly-evaluator}. The archived version 0.1.0 uses the earlier single-axis model. Software and scripts are licensed under the MIT License; the manuscript, documentation, and generated figures are licensed under CC-BY-4.0.
 
 \bibliographystyle{plainnat}
 \bibliography{references}

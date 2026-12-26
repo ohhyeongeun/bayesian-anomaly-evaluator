@@ -52,7 +52,8 @@ scores:
   - criterion_id: C10
     score: 7.5
     weight: 1.0
-    rationale: Multi-band chromaticity and IR excess provided decisive, falsifiable tests between dust and opaque structures.
+    rationale: Multi-band chromaticity (Boyajian et al. 2018) and limits on infrared excess provided, falsifiable tests between dust and opaque structures.
 references:
   - "Boyajian et al. (2016), MNRAS 457(4):3988-4004, doi:10.1093/mnras/stw218"
+  - "Boyajian et al. (2018), ApJL 853:L8, doi:10.3847/2041-8213/aaa405"
 notes: "Illustrative scoring synthesized from published literature; not a formal consensus score."

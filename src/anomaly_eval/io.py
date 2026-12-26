@@ -84,6 +84,8 @@ def result_to_dict(
         },
         "bayesian": {
             "raw_total_log10_bf": result.raw_total_log10_bf,
+            "reality_log10_lr": result.reality_log10_lr,
+            "origin_log10_lr": result.origin_log10_lr,
             "calibrated_log10_bf": result.calibrated_log10_bf,
             "calibrated_bf": result.calibrated_bf,
             "two_ln_bf": result.two_ln_bf,
@@ -132,6 +134,8 @@ def format_markdown(
             f"| Rio 2.0 section means ($A / B / C$) | `{result.rio2_a:.2f} / {result.rio2_b:.2f} / {result.rio2_c:.2f}` |",
             f"| Rio 2.0 $J$ / $\\delta$ / $R = Q \\times \\delta$ | `{result.rio2_j:.2f}` / `{result.rio2_delta:.3e}` / `{result.rio2_score:.3e}` |",
             f"| Raw total $\\log_{{10}}(\\mathrm{{BF}})$ | `{result.raw_total_log10_bf:+.3f}` |",
+            f"| Reality evidence, real vs. artifact, $\\log_{{10}}(\\mathrm{{LR}})$ | `{result.reality_log10_lr:+.3f}` |",
+            f"| Origin evidence, technological vs. natural, $\\log_{{10}}(\\mathrm{{LR}})$ | `{result.origin_log10_lr:+.3f}` |",
             f"| Calibrated $\\log_{{10}}(\\mathrm{{BF}})$ ($\\rho={result.calibration.correlation_damping:.2f}$) | `{result.calibrated_log10_bf:+.3f}` (`2 ln BF = {result.two_ln_bf:+.2f}`) |",
             f"| Evidence grade (Kass & Raftery 1995) | {result.bf_evidence_grade} |",
             f"| Posterior probability $P(H_1 \\mid D)$ | `{result.posterior_probability:.3e}` |",
@@ -139,15 +143,15 @@ def format_markdown(
             "",
             "## 10-Criterion Sequential Update Trace",
             "",
-            "| ID | Sec | Criterion | Score | Weight | Damped $\\log_{10}(\\mathrm{LR})$ | Cum. $\\log_{10}(\\mathrm{BF})$ | Cum. $P(H_1 \\mid D)$ |",
-            "| :--- | :---: | :--- | ---: | ---: | ---: | ---: | ---: |",
+            "| ID | Sec | Role | Criterion | Score | Weight | Damped $\\log_{10}(\\mathrm{LR})$ | Cum. $\\log_{10}(\\mathrm{BF})$ | Cum. $P(H_1 \\mid D)$ |",
+            "| :--- | :---: | :---: | :--- | ---: | ---: | ---: | ---: | ---: |",
         ]
     )
 
     for u in result.updates:
         cap_flag = "*" if u.was_capped else ""
         lines.append(
-            f"| {u.criterion_id} | {u.section} | {u.name} | {u.score:.1f} | {u.weight:.2f} | "
+            f"| {u.criterion_id} | {u.section} | {u.role} | {u.name} | {u.score:.1f} | {u.weight:.2f} | "
             f"{u.damped_log10_lr:+.3f}{cap_flag} | {u.cumulative_log10_bf:+.3f} | `{u.cumulative_posterior:.2e}` |"
         )
 

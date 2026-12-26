@@ -1,4 +1,14 @@
-"""Calibrated sequential Bayesian likelihood-ratio updating and sensitivity analysis.
+"""Calibrated three-class Bayesian updating and sensitivity analysis.
+
+Hypotheses: A = instrumental artifact or terrestrial interference, N = real signal of
+natural origin, T = real signal of technological origin (H1). H0 is the union of A and N.
+
+Evidence that a signal is real separates {N, T} from A. It says nothing about N vs. T, so
+it can raise P(T) only by the factor gained from ruling out A. Only the "origin" criteria
+(C07, C08) separate T from N. With L_R the reality and L_O the origin likelihood ratio and
+f_A the share of the null prior held by A:
+
+    BF(T : H0) = L_R * L_O / (f_A + (1 - f_A) * L_R)
 
 References:
     - Jeffreys (1961), Theory of Probability, 3rd ed.
@@ -32,7 +42,8 @@ class CalibrationConfig:
     neutral_score: float = 5.0
     correlation_damping: float = 0.75  # rho in (0, 1] accounting for criterion correlation
     per_item_log10_cap: float = 1.5  # max |log10(LR_i)| per single criterion
-    total_log10_cap: float = 8.0  # max |log10(BF_cal)| across all criteria
+    total_log10_cap: float = 8.0  # max |log10| of each evidence axis (reality, origin)
+    artifact_share: float = 0.5  # f_A: share of the null prior P(H0) held by artifacts/RFI
 
     def validate(self) -> None:
         if not (0.0 < self.neutral_score < 10.0):
@@ -43,6 +54,8 @@ class CalibrationConfig:
             raise ValueError("per_item_log10_cap must be > 0")
         if self.total_log10_cap <= 0.0:
             raise ValueError("total_log10_cap must be > 0")
+        if not (0.0 < self.artifact_share < 1.0):
+            raise ValueError("artifact_share must be in (0, 1)")
 
 
 @dataclass(frozen=True)
@@ -57,7 +70,8 @@ class CriterionUpdate:
     raw_log10_lr: float
     capped_log10_lr: float
     was_capped: bool
-    damped_log10_lr: float
+    damped_log10_lr: float  # contribution on this criterion's own axis (see role)
+    role: str
     cumulative_log10_bf: float
     cumulative_posterior: float
 
@@ -82,6 +96,8 @@ class EvaluationResult:
     rio2_score: float
     # Bayesian outputs
     raw_total_log10_bf: float
+    reality_log10_lr: float
+    origin_log10_lr: float
     calibrated_log10_bf: float
     calibrated_bf: float
     two_ln_bf: float
@@ -102,6 +118,7 @@ class SensitivityResult:
     """Sensitivity analysis summary for an evaluated case."""
 
     prior_sweep: List[Dict[str, float]]
+    artifact_share_sweep: List[Dict[str, float]]
     leave_one_out: List[Dict[str, object]]
     mc_summary: Dict[str, float]
 
@@ -124,6 +141,20 @@ def log10_odds_to_prob(log10_odds: float) -> float:
         return 1.0 / (1.0 + z)
     z = 10.0**log10_odds
     return z / (1.0 + z)
+
+
+def combine_log10_bf(reality_log10_lr, origin_log10_lr, artifact_share: float):
+    """log10 Bayes factor of technological origin against the composite null.
+
+    Accepts floats or numpy arrays. As reality evidence grows the result saturates at
+    origin_log10_lr - log10(1 - artifact_share).
+    """
+    null_log10 = np.logaddexp(
+        math.log(artifact_share),
+        math.log(1.0 - artifact_share) + np.asarray(reality_log10_lr) * math.log(10.0),
+    ) / math.log(10.0)
+    out = np.asarray(reality_log10_lr) + np.asarray(origin_log10_lr) - null_log10
+    return float(out) if np.ndim(out) == 0 else out
 
 
 def interpret_bayes_factor(log10_bf: float) -> str:
@@ -170,7 +201,7 @@ def evaluate_case(
     case: AnomalyCase,
     calibration: Optional[CalibrationConfig] = None,
 ) -> EvaluationResult:
-    """Evaluate an AnomalyCase using both Rio 2.0 and calibrated Bayesian updating."""
+    """Evaluate an AnomalyCase using both Rio 2.0 and calibrated three-class updating."""
     case.validate()
     cfg = calibration or CalibrationConfig()
     cfg.validate()
@@ -191,9 +222,11 @@ def evaluate_case(
     updates: List[CriterionUpdate] = []
     warnings: List[str] = []
 
-    raw_total = 0.0
-    capped_sum = 0.0
-    cum_log10_bf = 0.0
+    raw_axis = {"reality": 0.0, "origin": 0.0, "quality": 0.0}
+    axis = {"reality": 0.0, "origin": 0.0, "quality": 0.0}
+
+    def clip_total(x: float) -> float:
+        return max(-cfg.total_log10_cap, min(cfg.total_log10_cap, x))
 
     for cdef in CRITERIA:
         cs = smap[cdef.id]
@@ -203,11 +236,10 @@ def evaluate_case(
         was_capped = abs(raw_l) > cfg.per_item_log10_cap + 1e-12
         damped_l = cfg.correlation_damping * capped_l
 
-        raw_total += raw_l
-        capped_sum += capped_l
-        cum_log10_bf += damped_l
-        cum_log10_bf_clipped = max(
-            -cfg.total_log10_cap, min(cfg.total_log10_cap, cum_log10_bf)
+        raw_axis[cdef.role] += raw_l
+        axis[cdef.role] += damped_l
+        cum_log10_bf_clipped = combine_log10_bf(
+            clip_total(axis["reality"]), clip_total(axis["origin"]), cfg.artifact_share
         )
         cum_post = log10_odds_to_prob(prior_log10_odds + cum_log10_bf_clipped)
 
@@ -222,17 +254,26 @@ def evaluate_case(
                 capped_log10_lr=capped_l,
                 was_capped=was_capped,
                 damped_log10_lr=damped_l,
+                role=cdef.role,
                 cumulative_log10_bf=cum_log10_bf_clipped,
                 cumulative_posterior=cum_post,
             )
         )
 
-    unclipped_cal = cfg.correlation_damping * capped_sum
-    cal_log10_bf = max(-cfg.total_log10_cap, min(cfg.total_log10_cap, unclipped_cal))
-    if abs(unclipped_cal) > cfg.total_log10_cap + 1e-12:
+    raw_total = combine_log10_bf(raw_axis["reality"], raw_axis["origin"], cfg.artifact_share)
+    reality_l = clip_total(axis["reality"])
+    origin_l = clip_total(axis["origin"])
+    cal_log10_bf = combine_log10_bf(reality_l, origin_l, cfg.artifact_share)
+    for name in ("reality", "origin"):
+        if abs(axis[name]) > cfg.total_log10_cap + 1e-12:
+            warnings.append(
+                f"The {name} log10(LR) was capped at +/-{cfg.total_log10_cap:.1f} "
+                f"(uncapped {axis[name]:.2f})."
+            )
+    if reality_l > 0.0 and origin_l <= 0.0:
         warnings.append(
-            f"Total calibrated log10(BF) was capped at +/-{cfg.total_log10_cap:.1f} "
-            f"(uncapped {unclipped_cal:.2f})."
+            "The evidence supports a real signal but not a technological origin "
+            "(reality log10(LR) > 0, origin log10(LR) <= 0)."
         )
 
     if smap["C09"].score < 4.0 and cal_log10_bf > 0.0:
@@ -271,6 +312,8 @@ def evaluate_case(
         rio2_delta=rio2_delta,
         rio2_score=rio2_score,
         raw_total_log10_bf=raw_total,
+        reality_log10_lr=reality_l,
+        origin_log10_lr=origin_l,
         calibrated_log10_bf=cal_log10_bf,
         calibrated_bf=cal_bf,
         two_ln_bf=two_ln_bf,
@@ -305,6 +348,33 @@ def prior_sweep(
                 "posterior": p_post,
                 "log10_posterior": math.log10(max(p_post, 1e-30)),
                 "bayes_rio_score": base.rio2_q * p_post,
+            }
+        )
+    return rows
+
+
+def artifact_share_sweep(
+    case: AnomalyCase,
+    shares: Sequence[float] = (0.1, 0.25, 0.5, 0.75, 0.9),
+    calibration: Optional[CalibrationConfig] = None,
+) -> List[Dict[str, float]]:
+    """Sweep f_A, the artifact share of the null prior.
+
+    f_A = 0.5 is a neutral modelling assumption, not an empirical estimate, and
+    the sign of log10(BF) can flip across this grid, so the sweep is part of
+    the default sensitivity output rather than an optional extra.
+    """
+    from dataclasses import replace
+
+    cfg = calibration or CalibrationConfig()
+    rows: List[Dict[str, float]] = []
+    for share in shares:
+        res = evaluate_case(case, replace(cfg, artifact_share=float(share)))
+        rows.append(
+            {
+                "artifact_share": float(share),
+                "log10_bf": res.calibrated_log10_bf,
+                "posterior": res.posterior_probability,
             }
         )
     return rows
@@ -384,7 +454,7 @@ def monte_carlo_uncertainty(
     prior_lo = prob_to_log10_odds(case.prior_probability)
     q_val = compute_rio2_q(case.consequence)
 
-    log10_bfs = np.zeros(n_samples, dtype=float)
+    axes = {k: np.zeros(n_samples, dtype=float) for k in ("reality", "origin", "quality")}
     for cdef in CRITERIA:
         cs = smap[cdef.id]
         sampled_scores = np.clip(
@@ -392,9 +462,13 @@ def monte_carlo_uncertainty(
         )
         raw_l = cdef.max_log10_lr * cs.weight * ((sampled_scores - cfg.neutral_score) / 5.0)
         capped_l = np.clip(raw_l, -cfg.per_item_log10_cap, cfg.per_item_log10_cap)
-        log10_bfs += cfg.correlation_damping * capped_l
+        axes[cdef.role] += cfg.correlation_damping * capped_l
 
-    log10_bfs = np.clip(log10_bfs, -cfg.total_log10_cap, cfg.total_log10_cap)
+    log10_bfs = combine_log10_bf(
+        np.clip(axes["reality"], -cfg.total_log10_cap, cfg.total_log10_cap),
+        np.clip(axes["origin"], -cfg.total_log10_cap, cfg.total_log10_cap),
+        cfg.artifact_share,
+    )
     post_los = prior_lo + log10_bfs
     post_ps = np.array([log10_odds_to_prob(float(lo)) for lo in post_los], dtype=float)
     rio_bayes = q_val * post_ps
@@ -425,6 +499,7 @@ def run_sensitivity_analysis(
     cfg = calibration or CalibrationConfig()
     return SensitivityResult(
         prior_sweep=prior_sweep(case, calibration=cfg),
+        artifact_share_sweep=artifact_share_sweep(case, calibration=cfg),
         leave_one_out=leave_one_out_sensitivity(case, calibration=cfg),
         mc_summary=monte_carlo_uncertainty(
             case,
