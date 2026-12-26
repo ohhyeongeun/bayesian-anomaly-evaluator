@@ -38,3 +38,5 @@ Claims of extraterrestrial technosignatures and extraordinary scientific anomali
 ## AI-Assistance Disclosure
 
 Generative AI tools assisted with software implementation scaffolding, unit-test authoring, BibTeX formatting, and bilingual drafting/editing. All scientific framing, citation verification, code review, and final approval remain the sole responsibility of the author (**Hyeon-Geun Oh**).
+
+In the revision of 26 December 2026, Claude (Anthropic) was used to check the bibliographic records against Crossref, to compile the Lean file (Lean 4.37.1, exit code 0), and to draft the added source notes.

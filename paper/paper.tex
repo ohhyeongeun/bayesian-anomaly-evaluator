@@ -38,6 +38,7 @@
 
 \date{December 19, 2026 \quad (Preprint v0.1.0)}
 
+\setlength{\emergencystretch}{3em}
 \begin{document}
 \maketitle
 
@@ -81,7 +82,7 @@ Table~\ref{tab:rubric} defines the 10 rubric criteria ($c_1, \dots, c_{10}$) org
 
 \begin{table}[!htbp]
 \centering
-\caption{The 10-criterion anomaly evaluation rubric and default maximum single-criterion $\log_{10}(\mathrm{LR})$ magnitudes ($\alpha_i$).}
+\caption{The 10-criterion anomaly evaluation rubric and default maximum single-criterion $\log_{10}(\mathrm{LR})$ magnitudes ($\alpha_i$). Source: author's rubric, extending Rio 2.0 \citep{forgan2019rio2}.}
 \label{tab:rubric}
 \small
 \begin{tabularx}{\linewidth}{l c X c}
@@ -129,14 +130,14 @@ The software implements three diagnostic checks: (1) a \emph{prior sweep} evalua
 
 \section{Software Implementation}
 
-The reference implementation is organized as a modular, dependency-light Python package (\texttt{src/anomaly\_eval/}) requiring only \texttt{numpy} and \texttt{PyYAML}:
+The reference implementation is organized as a modular, dependency-light Python package (\texttt{src/\allowbreak{}anomaly\_\allowbreak{}eval/}) requiring only \texttt{numpy} and \texttt{Py\allowbreak{}YAML}:
 \begin{itemize}
-  \item \texttt{rubric.py}: Formal definitions of C01--C10, Rio 2.0 consequence/credibility helpers, and strict input validation.
-  \item \texttt{bayesian.py}: Calibrated sequential updating, numerically stable odds-to-probability transforms, Kass--Raftery grading, prior sweep, LOO influence, and Monte Carlo propagation.
-  \item \texttt{io.py}: JSON/YAML case-study loader and structured Markdown/JSON report formatters.
-  \item \texttt{cli.py}: Command-line entry point \texttt{anomaly-eval} supporting \texttt{--prior}, \texttt{--damping}, \texttt{--sensitivity}, and \texttt{--format \{markdown,json\}}.
+  \item \texttt{rubric.\allowbreak{}py}: Formal definitions of C01--C10, Rio 2.0 consequence/credibility helpers, and strict input validation.
+  \item \texttt{bayesian.\allowbreak{}py}: Calibrated sequential updating, numerically stable odds-to-probability transforms, Kass--Raftery grading, prior sweep, LOO influence, and Monte Carlo propagation.
+  \item \texttt{io.\allowbreak{}py}: JSON/YAML case-study loader and structured Markdown/JSON report formatters.
+  \item \texttt{cli.\allowbreak{}py}: Command-line entry point \texttt{anomaly-eval} supporting \texttt{--prior}, \texttt{--damping}, \texttt{--sensitivity}, and \texttt{--format \{markdown,json\}}.
 \end{itemize}
-All core functions are covered by a 16-test \texttt{pytest} suite (\texttt{tests/test\_evaluator.py}) verifying neutral invariance, monotonicity, anti-bias capping, zero-weight invariance, validation errors, deterministic sensitivity analysis, example case loading, and CLI output integrity (16/16 passed).
+All core functions are covered by a 16-test \texttt{pytest} suite (\texttt{tests/\allowbreak{}test\_\allowbreak{}evaluator.\allowbreak{}py}) verifying neutral invariance, monotonicity, anti-bias capping, zero-weight invariance, validation errors, deterministic sensitivity analysis, example case loading, and CLI output integrity (16/16 passed).
 
 \section{Illustrative Historical Case Studies}
 
@@ -144,7 +145,7 @@ To demonstrate the framework on well-documented public anomalies, we encode four
 
 \begin{table}[!htbp]
 \centering
-\caption{Summary evaluation of four illustrative historical cases under default calibration ($p_0 = 10^{-5}$, $\rho = 0.75$). Monte Carlo intervals use $N = 2000$, $\sigma_s = 1.0$.}
+\caption{Summary evaluation of four illustrative historical cases under default calibration ($p_0 = 10^{-5}$, $\rho = 0.75$). Monte Carlo intervals use $N = 2000$, $\sigma_s = 1.0$. Source: author's calculations.}
 \label{tab:cases}
 \resizebox{\linewidth}{!}{%
 \begin{tabular}{l c c c c c c c}
@@ -165,7 +166,7 @@ Table~\ref{tab:cases} and Figure~\ref{fig:seq_bf} reveal two key structural insi
 \begin{figure}[!htbp]
   \centering
   \includegraphics[width=0.92\linewidth]{../simulations/figures/fig1_sequential_bf.pdf}
-  \caption{Sequential Bayesian evidence trajectory ($\log_{10}\mathrm{BF}_{10}$) across criteria C01--C10 for the four illustrative historical cases. Notice how negative updates in C06--C08 (natural/RFI explanations) reverse gains accumulated in C01--C05.}
+  \caption{Sequential Bayesian evidence trajectory ($\log_{10}\mathrm{BF}_{10}$) across criteria C01--C10 for the four illustrative historical cases. Notice how negative updates in C06--C08 (natural/RFI explanations) reverse gains accumulated in C01--C05. Source: author's calculations.}
   \label{fig:seq_bf}
 \end{figure}
 
@@ -174,7 +175,7 @@ Figure~\ref{fig:prior} plots the prior-sensitivity curve across eight orders of 
 \begin{figure}[!htbp]
   \centering
   \includegraphics[width=0.88\linewidth]{../simulations/figures/fig2_prior_sensitivity.pdf}
-  \caption{Posterior probability $P(H_1 \mid D)$ as a function of prior probability $\log_{10} P(H_1)$ across the four illustrative cases. Vertical dashed line marks the default skeptical prior $p_0 = 10^{-5}$.}
+  \caption{Posterior probability $P(H_1 \mid D)$ as a function of prior probability $\log_{10} P(H_1)$ across the four illustrative cases. Vertical dashed line marks the default skeptical prior $p_0 = 10^{-5}$. Source: author's calculations.}
   \label{fig:prior}
 \end{figure}
 
@@ -183,7 +184,7 @@ Figure~\ref{fig:damp} illustrates the regularizing effect of the correlation-dam
 \begin{figure}[!htbp]
   \centering
   \includegraphics[width=0.84\linewidth]{../simulations/figures/fig3_consequence_vs_bf.pdf}
-  \caption{Comparison of raw (open circles, $\rho = 1.0$) and correlation-damped (filled circles, $\rho = 0.75$) $\log_{10}\mathrm{BF}_{10}$ plotted against the Rio 2.0 consequence axis $Q$.}
+  \caption{Comparison of raw (open circles, $\rho = 1.0$) and correlation-damped (filled circles, $\rho = 0.75$) $\log_{10}\mathrm{BF}_{10}$ plotted against the Rio 2.0 consequence axis $Q$. Source: author's calculations.}
   \label{fig:damp}
 \end{figure}
 
@@ -204,6 +205,8 @@ Generative AI tools were used during software engineering assistance, unit-test 
 \section*{Data and Code Availability}
 
 All source code, JSON/YAML case studies, unit tests, figure-generation scripts, and LaTeX manuscript sources are openly available at \url{https://github.com/ohhyeongeun/bayesian-anomaly-evaluator} (version 0.1.0). Software and scripts are licensed under the MIT License; the manuscript, documentation, and generated figures are licensed under CC-BY-4.0.
+
+\medskip\noindent In the revision of 26 December 2026, Claude (Anthropic) was used to check the bibliographic records against Crossref, to compile the Lean file (Lean 4.37.1, exit code 0), and to draft the added source notes.
 
 \bibliographystyle{plainnat}
 \bibliography{references}
