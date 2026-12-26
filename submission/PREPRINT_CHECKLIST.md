@@ -1,7 +1,7 @@
 # Preprint & Archival Submission Checklist
 
 Repository: `https://github.com/ohhyeongeun/bayesian-anomaly-evaluator`
-Author: Hyeon-Geun Oh (오현근), Department of Cadastral Science, Cheongju University
+Author: Hyeon-Geun Oh (오현근), Department of Land Management, College of Humanities and Social Sciences, Cheongju University
 ORCID: `https://orcid.org/0009-0007-6327-2520`
 Version: `0.1.0` | Date: `2026-12-19`
 
