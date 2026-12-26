@@ -144,7 +144,7 @@ The reference implementation is organized as a modular, dependency-light Python 
   \item \texttt{io.\allowbreak{}py}: JSON/YAML case-study loader and structured Markdown/JSON report formatters.
   \item \texttt{cli.\allowbreak{}py}: Command-line entry point \texttt{anomaly-eval} supporting \texttt{--prior}, \texttt{--damping}, \texttt{--sensitivity}, and \texttt{--format \{markdown,json\}}.
 \end{itemize}
-All core functions are covered by a 22-test \texttt{pytest} suite (\texttt{tests/\allowbreak{}test\_\allowbreak{}evaluator.\allowbreak{}py}) verifying neutral invariance, monotonicity, anti-bias capping, zero-weight invariance, agreement with an explicit three-class posterior, the bound on reality-only evidence, validation errors, deterministic sensitivity analysis, example case loading, and CLI output integrity (21/21 passed).
+All core functions are covered by a 22-test \texttt{pytest} suite (\texttt{tests/\allowbreak{}test\_\allowbreak{}evaluator.\allowbreak{}py}) verifying neutral invariance, monotonicity, anti-bias capping, zero-weight invariance, agreement with an explicit three-class posterior, the bound on reality-only evidence, validation errors, deterministic sensitivity analysis, example case loading, and CLI output integrity (22/22 passed).
 
 \section{Illustrative Historical Case Studies}
 
@@ -209,7 +209,7 @@ By uniting the consequence-credibility separation of Rio 2.0 with calibrated thr
 
 Generative AI tools were used during software engineering assistance, unit-test scaffolding, BibTeX formatting verification, and English-language manuscript drafting/editing. All scientific framing, methodological decisions, citation checks, code verification, and final approval remain the sole responsibility of the author (Hyeon-Geun Oh).
 
-\medskip\noindent In the revision of 26 December 2026, Claude (Anthropic) was used to check the bibliographic records against Crossref, to compile the Lean file (Lean 4.37.1, exit code 0), and to draft the added source notes.
+\medskip\noindent In the revision of 26 December 2026, Claude (Anthropic) was used to check the bibliographic records against Crossref, to compile the Lean file (Lean 4.37.1, exit code 0), to draft the added source notes, to correct the reported test count, and to prepare the Chinese translation.
 
 \section*{Data and Code Availability}
 
