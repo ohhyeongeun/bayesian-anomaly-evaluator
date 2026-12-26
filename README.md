@@ -131,3 +131,7 @@ Core mathematical invariants of the Rio 2.0 axis (`src/anomaly_eval/rubric.py`) 
 - File: [`Formalization/BayesianRioInvariants.lean`](Formalization/BayesianRioInvariants.lean)
 - Key theorems: calibration clamping and neutral-score zeroing (`clampInt_bounds`, `clampInt_mono`, `centered_neutral_zero`), Rio 2.0 `R = Q × δ` bounds and monotonicity (`rio2Score_bounds`, `rio2Score_mono_Q`, `rio2Score_mono_delta`), open-interval posterior bounds (`bayesUpdate_in_open_unit`), identity at `BF = 1`, weak and strict monotonicity in Bayes factor and prior (`bayesUpdate_mono_bf`, `bayesUpdate_strict_mono_bf`, `bayesUpdate_mono_prior`), sequential multiplicativity and commutativity (`bayesUpdate_sequential_mul`, `bayesUpdate_sequential_comm`), and complement symmetry (`bayesUpdate_complement_symmetry`).
 - Verify locally: `lean Formalization/BayesianRioInvariants.lean`
+
+---
+
+**중국어판 / 中文译本:** [PDF](paper/paper.zh.pdf) · [LaTeX](paper/paper.zh.tex) — 내용이 다르면 영어판을 따릅니다. 内容如有出入，以英文版为准。

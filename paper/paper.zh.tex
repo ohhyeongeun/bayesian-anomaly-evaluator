@@ -1,0 +1,208 @@
+% !TeX program = xelatex
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xeCJK}
+\setCJKmainfont{Noto Serif CJK SC}
+\setCJKsansfont{Noto Sans CJK SC}
+\setCJKmonofont{Noto Sans Mono CJK SC}
+\xeCJKsetup{AutoFakeSlant=true}
+\usepackage{graphicx,booktabs,array,tabularx,xcolor,enumitem}
+\usepackage[font=small,labelfont=bf,skip=6pt]{caption}
+\usepackage[round]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=teal!55!black,urlcolor=blue!60!black]{hyperref}
+\usepackage{xurl}
+\linespread{1.2}
+\setlength{\emergencystretch}{3em}
+\setlength{\parindent}{2em}
+\renewcommand{\abstractname}{摘要}
+\renewcommand{\tablename}{表}
+\renewcommand{\figurename}{图}
+\renewcommand{\refname}{参考文献}
+
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+\usepackage{float,multirow}
+\xeCJKsetup{CJKspace=false}
+
+
+\title{将Rio 2.0量表与校准的序贯贝叶斯更新相结合，\\评估非凡的科学主张}
+\author{吴贤根（Hyeon-Geun Oh）\\ 清州大学地籍学科，韩国清州\\ \small ORCID: \href{https://orcid.org/0009-0007-6327-2520}{0009-0007-6327-2520}}
+\date{2026年12月25日（预印本，v0.2.0；未分配版本专属DOI）\\[2pt] \small 中文译本；内容如有出入，以英文版为准}
+\begin{document}
+\maketitle
+\begin{abstract}
+关于地外技术印迹（technosignature）及其他非凡科学异常的主张，常受公众反应两极化、忽视基础概率与证据标准不一致之累。Rio量表 \citep{almar2011discovery}及其修订版Rio 2.0 \citep{forgan2019rio2}确立了把\emph{后果}（$Q$）与\emph{可信度}（$\delta$）分开的有影响力的范式。然而，实际实现仍缺少明确的贝叶斯似然比核算、防止评价准则间相关性造成重复计算的保障，以及可重复的不确定性量化。本文提出开源Python软件包\texttt{bayesian-anomaly-evaluator}及配套方法框架，将一套10项准则的异常评价量规形式化；该量规涵盖Rio 2.0的观测、仪器与自然成因排除诸维度，并加入针对预注册与可证伪性的明确认识论控制 \citep{ioannidis2005false,wagenmakers2011psi}。每项准则给出一个经封顶与相关性衰减的主观引出$\log_{10}$伪似然比（量规的序数/线性映射，而非由生成式正演模型得出的似然比），并归入两轴之一：信号是真实的而非伪影；在信号真实的前提下，其来源是技术的而非自然的。两轴在对明确先验概率$P(H_1)$的三类（伪影、自然、技术）更新中合并，因此测量质量本身不能算作支持技术来源的证据。软件包同时给出Rio 2.0代理指标与贝叶斯校准Rio指数（$R_{\mathrm{Bayes}} = Q \times P(H_1 \mid D)$）。本文以四个示例性历史案例演示工作流程：Wow!信号 \citep{harp2020wow}、1I/2017~U1（'Oumuamua，奥陌陌） \citep{meech2017oumuamua,micheli2018oumuamua,bialy2018oumuamua}、KIC~8462852（塔比星） \citep{boyajian2016kic,boyajian2018dips}与“突破聆听”候选信号\texttt{blc1} \citep{sheikh2021blc1}。结果表明，高显著性的天体物理探测可以成为信号真实的有力证据，而技术印迹概率仍处于或低于其怀疑性先验（$p_0 = 10^{-5}$）。全部软件、案例文件、测试与绘图脚本均以双重许可公开（软件为MIT；文稿与图为CC-BY-4.0）。
+\end{abstract}
+
+\noindent\textbf{关键词：}贝叶斯推断；Rio量表；SETI；技术印迹；异常评价；贝叶斯因子；忽视基础概率
+
+\section{引言}
+
+后果重大而概率极低的科学发现，最显见者如疑似地外技术印迹与反常天体物理现象，反复带来方法与传播上的挑战 \citep{tarter2001seti,nasa2018technosignatures,green2021framework}。当初步异常在多仪器核验完成之前进入公共讨论时，媒体叙事常把主张的\emph{潜在意义}与其\emph{证据可信度}混为一谈，从而放大忽视基础概率 \citep{tversky1974judgment}与确认偏误等认知偏差。
+
+最初的Rio量表 \citep{almar2011discovery}针对这种混淆，定义指数$R = Q \times \delta$，以后果得分$Q \in [0, 10]$乘以可信度因子$\delta \in [0, 1]$。\citet{forgan2019rio2}提出Rio 2.0，把三个结构化部分，即现象的真实性（$A$）、仪器伪影的排除（$B$）与自然或人为成因的排除（$C$），映射到对数指数$J = A + B + C - 20 = 2\log_{10}(\delta) + 10$，使可信度更客观，并在低概率处更精细。学界的平行工作则强调逐步核验清单 \citep{sheikh2021blc1}、生命探测置信度报告框架 \citep{green2021framework}与基于校准传感器的证据标准 \citep{nasa2023uap}。
+
+尽管有这些进展，把概念性量表转化为可重复的研究软件时，仍有三项实际缺口：
+\begin{enumerate}
+  \item \textbf{隐含先验与忽视基础概率。}单凭清单得分并不会迫使评价者说明明确的先验概率$P(H_1)$，从而掩盖了贝叶斯的基本要求：非凡主张须有高似然比，才能克服低基础概率 \citep{jeffreys1961theory,jaynes2003probability,wagenmakers2011psi}。
+  \item \textbf{相关性造成的重复计算与过拟合。}若把多项观测准则视为严格独立，当准则共享系统误差或源自探索性数据挖掘时，简单的似然比乘积会夸大证据强度 \citep{ioannidis2005false}。
+  \item \textbf{缺少敏感性传播。}单点得分掩盖了结论在多大程度上依赖所选先验、某一准则或评分者间的评分方差。
+\end{enumerate}
+
+为弥补这些缺口，本文开发\texttt{bayesian-anomaly-evaluator}，把形式化的10项准则量规与校准的三类贝叶斯更新、敏感性分析及自动化命令行界面（CLI）相结合。
+
+\section{数学框架}
+
+\subsection{Rio 2.0的后果轴（$Q$）与经典可信度（$\delta$）}
+
+依照\citet{forgan2019rio2}，本文严格区分发现若被证实的假设影响（$Q$）与其为真的概率（$\delta$）。后果得分由三个有界成分组成：距离/可及性$Q_1 \in [0, 4]$、持续研究或通信的前景$Q_2 \in [0, 4]$，以及推断的发送者知觉$Q_3 \in [-1, 2]$：
+\begin{equation}
+  Q = \operatorname{clip}\!\left(Q_1 + Q_2 + Q_3,\, 0,\, 10\right).
+\end{equation}
+为与Rio 2.0兼容，部分均值$A, B, C \in [0, 10]$以自定义10项准则量规在A、B、C各部分内的加权均值作为代理计算（而非\citet{forgan2019rio2}问卷原项目得分），得
+\begin{equation}
+  J = A + B + C - 20, \qquad \delta_{\mathrm{Rio2}} = \operatorname{clip}\!\left(10^{(J - 10)/2},\, 0,\, 1\right), \qquad R_{\mathrm{Rio2}} = Q \times \delta_{\mathrm{Rio2}}.
+\end{equation}
+
+\subsection{10项准则评价量规}
+
+表~\ref{tab:rubric}界定10项量规准则（$c_1, \dots, c_{10}$），分为四个部分：Rio 2.0的A--C部分，加上D部分；后者依据可重复性研究文献 \citep{ioannidis2005false,wagenmakers2011psi}引入明确的认识论校准控制。每项准则被赋予得分$s_i \in [0, 10]$（$s_0 = 5.0$代表证据中性，$\mathrm{LR}_i = 1$）与可得性/可靠性权重$w_i \in [0, 1]$（未检验或未存档时$w_i = 0$）。
+
+\begin{table}[!htbp]
+\centering
+\caption{10项准则异常评价量规与默认的单项准则$\log_{10}(\mathrm{LR})$最大幅度（$\alpha_i$）。质量轴上的准则会被报告，但不更新胜算。资料来源：作者的量规，扩展自Rio 2.0 \citep{forgan2019rio2}。}
+\label{tab:rubric}
+\small
+\begin{tabularx}{\linewidth}{l c X c c}
+\toprule
+编号 & 部分 & 准则名称 & 轴 & $\alpha_i$ \\
+\midrule
+C01 & A & 信噪比与测量精度 & 真实性 & 0.8 \\
+C02 & A & 时间持续性与可重复性 & 真实性 & 1.0 \\
+C03 & A & 独立的多仪器核验 & 真实性 & 1.2 \\
+C04 & B & 仪器诊断与对照检查 & 真实性 & 1.0 \\
+C05 & B & 数据流程的透明性与可重复性 & 真实性 & 0.7 \\
+C06 & C & 人为来源与射频干扰（RFI）的排除 & 真实性 & 1.3 \\
+C07 & C & 自然模型的穷尽 & 来源 & 1.2 \\
+C08 & C & 非凡假设的特异性 & 来源 & 1.0 \\
+C09 & D & 预注册与多处寻找效应控制 & 真实性 & 0.9 \\
+C10 & D & 可证伪性与区分性预测 & 质量 & 0.7 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{校准的三类贝叶斯更新}
+
+设$T$（等价于$H_1$）为技术来源的真实信号，$N$为自然来源的真实信号，$A$为仪器伪影或地面干扰；复合零假设为$H_0 = A \cup N$。这一区分十分重要，因为信号真实的证据把$\{N, T\}$同$A$分开，但对$N$与$T$孰是孰非并无说明。须注意，下文的$\mathrm{BF}_{\mathrm{cal}}$是把量规得分线性/序数映射为$\log_{10}$胜算增量而得的\emph{主观引出的伪贝叶斯因子}，不是由观测正演模型推出的生成式似然比$p(D\mid H_1)/p(D\mid H_0)$。给定原始得分$s_i$与权重$w_i$，准则$i$贡献的原始$\log_{10}$伪似然比为
+\begin{equation}
+  \ell_i^{\mathrm{raw}} = \alpha_i \, w_i \left(\frac{s_i - s_0}{5.0}\right), \qquad s_0 = 5.0.
+\end{equation}
+每项准则属于一个轴（表~\ref{tab:rubric}）：$\mathcal{R}$（真实性：真实对伪影）、$\mathcal{O}$（来源：技术对自然）或质量；质量轴不更新胜算，因为主张可检验并不证明它为真。为防止单一主观准则或一组相关准则支配后验胜算，本文施加：（i）每项准则在$L_{\max,\mathrm{item}}$处封顶（默认$1.5$）；（ii）相关性衰减因子$\rho \in (0, 1]$（默认$0.75$）；（iii）每轴的上限$L_{\max,\mathrm{total}}$（默认$8.0$）：
+\begin{gather}
+  \ell_i^{\mathrm{cap}} = \operatorname{clip}\!\left(\ell_i^{\mathrm{raw}},\, -L_{\max,\mathrm{item}},\, L_{\max,\mathrm{item}}\right), \notag \\
+  \log_{10} L_k = \operatorname{clip}\!\left(\rho \sum_{i \in k} \ell_i^{\mathrm{cap}},\, -L_{\max,\mathrm{total}},\, L_{\max,\mathrm{total}}\right), \quad k \in \{\mathcal{R}, \mathcal{O}\}.
+\end{gather}
+以$f_A = P(A \mid H_0)$表示零假设先验中伪影所占份额（默认$0.5$），则相对于$A$的似然，$A$为$1$，$N$为$L_{\mathcal{R}}$，$T$为$L_{\mathcal{R}} L_{\mathcal{O}}$，因此$T$对复合零假设的贝叶斯因子为
+\begin{equation}
+  \mathrm{BF}_{\mathrm{cal}} = \frac{L_{\mathcal{R}}\, L_{\mathcal{O}}}{f_A + (1 - f_A)\, L_{\mathcal{R}}}.
+  \label{eq:threeclass}
+\end{equation}
+当$L_{\mathcal{R}} \to \infty$时，上式饱和于$L_{\mathcal{O}} / (1 - f_A)$：证实信号真实，至多只能以排除伪影所得的倍数提高技术来源的胜算，在默认$f_A$下为$2$倍。
+从明确的先验概率$p_0 = P(H_1) \in (0, 1)$出发（对非凡的技术印迹主张默认$p_0 = 10^{-5}$），后验胜算与后验概率以对数胜算形式遵循贝叶斯法则：
+\begin{equation}
+  \log_{10} O_{\mathrm{post}} = \log_{10}\!\left(\frac{p_0}{1 - p_0}\right) + \log_{10} \mathrm{BF}_{\mathrm{cal}}, \qquad
+  P(H_1 \mid D) = \frac{1}{1 + 10^{-\log_{10} O_{\mathrm{post}}}}.
+\end{equation}
+依照\citet{jeffreys1961theory}与\citet{kass1995bayes}，证据强度以$2\ln(\mathrm{BF}_{\mathrm{cal}}) = 2\ln(10)\log_{10}\mathrm{BF}_{\mathrm{cal}}$划分为四个标准等级：$[0, 2)$（\emph{几乎不值一提}）、$[2, 6)$（\emph{正面}）、$[6, 10)$（\emph{强}）与$[10, \infty)$（\emph{很强}）。贝叶斯校准Rio指数以校准后验概率取代启发式的$\delta_{\mathrm{Rio2}}$：
+\begin{equation}
+  R_{\mathrm{Bayes}} = Q \times P(H_1 \mid D), \qquad J_{\mathrm{Bayes}} = \operatorname{clip}\!\left(2\log_{10} P(H_1 \mid D) + 10,\, 0,\, 10\right).
+\end{equation}
+
+\subsection{敏感性分析与不确定性传播}
+
+软件实现三项诊断检查：（1）\emph{先验扫描}，在$p_0 \in [10^{-9}, 10^{-1}]$范围内计算$P(H_1 \mid D)$；（2）\emph{留一法}（LOO）影响分析，依次使每项准则中性化（$w_i \leftarrow 0$），测量$\Delta \log_{10}\mathrm{BF}_{\mathrm{cal}}$；（3）确定性的\emph{Monte Carlo不确定性传播}，抽取$s_i^{(m)} \sim \mathcal{N}(s_i, \sigma_s^2)$并截断于$[0, 10]$，共$N = 2000$次抽样（默认$\sigma_s = 1.0$），报告中位数与90\%区间。由于各准则的抽样相互独立，若评价者对各准则表现出相关的乐观或怀疑，所得区间很可能\emph{低估}真实的评分者间离散。
+
+\section{软件实现}
+
+参考实现为模块化、依赖较少的Python软件包（\texttt{src/\allowbreak{}anomaly\_\allowbreak{}eval/}），仅需\texttt{numpy}与\texttt{Py\allowbreak{}YAML}：
+\begin{itemize}
+  \item \texttt{rubric.\allowbreak{}py}：C01--C10的形式定义、Rio 2.0后果/可信度辅助函数与严格的输入验证。
+  \item \texttt{bayesian.\allowbreak{}py}：校准的三类更新、数值稳定的胜算—概率变换、Kass--Raftery分级、先验扫描、LOO影响与Monte Carlo传播。
+  \item \texttt{io.\allowbreak{}py}：JSON/YAML案例加载器与结构化Markdown/JSON报告格式化工具。
+  \item \texttt{cli.\allowbreak{}py}：命令行入口\texttt{anomaly-eval}，支持\texttt{-{}-prior}、\texttt{-{}-damping}、\texttt{-{}-sensitivity}与\texttt{-{}-format \{markdown,json\}}。
+\end{itemize}
+全部核心函数由22项测试的\texttt{pytest}套件（\texttt{tests/\allowbreak{}test\_\allowbreak{}evaluator.\allowbreak{}py}）覆盖，验证中性不变性、单调性、防偏封顶、零权重不变性、与显式三类后验的一致性、仅有真实性证据时的上界、验证错误、确定性敏感性分析、示例案例加载与CLI输出完整性（22/22通过）。
+
+\section{示例性历史案例研究}
+
+为在有充分文献记录的公开异常上演示该框架，本文依据同行评审文献编制四个\emph{示例性}案例文件：1977年Wow!信号 \citep{harp2020wow}、星际天体1I/2017~U1（'Oumuamua） \citep{meech2017oumuamua,micheli2018oumuamua,bialy2018oumuamua}、KIC~8462852（塔比星） \citep{boyajian2016kic,boyajian2018dips}与“突破聆听”候选信号\texttt{blc1} \citep{sheikh2021blc1}。对Wow!信号，2025年的重新分析把频率修订为$1420.726 \pm 0.005$\,MHz，并倾向于自然的氢云来源 \citep{mendez2025wow}。对'Oumuamua，\emph{Spitzer}只得到上限 \citep{trilling2018spitzer}，而辐解产生的H$_2$释气为其加速提供了自然解释 \citep{bergner2023h2}。这些得分是教学性演示，而非学界共识值。
+
+\begin{table}[!htbp]
+\centering
+\caption{默认校准（$p_0 = 10^{-5}$，$\rho = 0.75$，$f_A = 0.5$）下四个示例性历史案例的评价汇总。Monte Carlo区间采用$N = 2000$，$\sigma_s = 1.0$。资料来源：作者计算。}
+\label{tab:cases}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{l c c c c c c c c}
+\toprule
+案例 & $Q$ & $R_{\mathrm{Rio2}}$ & $\log_{10}L_{\mathcal{R}}$ & $\log_{10}L_{\mathcal{O}}$ & $\log_{10}\mathrm{BF}_{\mathrm{cal}}$ & $2\ln\mathrm{BF}$ & $P(H_1 \mid D)$ & MC 90\%区间 \\
+\midrule
+Wow!信号（1977） & 1.50 & $9.57 \times 10^{-9}$ & $-1.346$ & $+0.468$ & $-0.596$ & $-2.74$ & $2.54 \times 10^{-6}$ & $[6.52 \times 10^{-7},\, 1.23 \times 10^{-5}]$ \\
+1I/'Oumuamua（2017） & 3.50 & $3.85 \times 10^{-5}$ & $+2.219$ & $-0.405$ & $-0.107$ & $-0.49$ & $7.82 \times 10^{-6}$ & $[3.19 \times 10^{-6},\, 1.85 \times 10^{-5}]$ \\
+塔比星（2016） & 1.50 & $7.66 \times 10^{-5}$ & $+3.293$ & $-0.900$ & $-0.599$ & $-2.76$ & $2.52 \times 10^{-6}$ & $[1.05 \times 10^{-6},\, 5.98 \times 10^{-6}]$ \\
+blc1（2020/2021） & 4.50 & $1.42 \times 10^{-9}$ & $-1.073$ & $-1.170$ & $-1.977$ & $-9.10$ & $1.06 \times 10^{-7}$ & $[2.65 \times 10^{-8},\, 5.22 \times 10^{-7}]$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+表~\ref{tab:cases}与图~\ref{fig:seq_bf}揭示两点结构性认识。第一，两轴把单一得分会混为一谈的案例区分开来。塔比星（$\log_{10}L_{\mathcal{R}} = +3.293$）与'Oumuamua（$+2.219$）是得到充分证实的真实现象，但其来源证据为负（$-0.900$与$-0.405$），因此校准贝叶斯因子略\emph{低于}1（$2\ln\mathrm{BF} = -2.76$，为支持$H_0$的正面证据；以及$-0.49$，几乎不值一提）。第二，Wow!信号与\texttt{blc1}低于先验，主要是因为其真实性存疑：Wow!缺乏独立的多仪器确认（C03，LOO $\Delta = -0.718$）；\texttt{blc1}则有地面互调干扰（C06，LOO $\Delta = -0.698$），并有完整的平常解释（C07，LOO $\Delta = -0.720$）。在默认$f_A=0.5$下，四个示例案例中没有一个相对复合零假设更支持技术来源。在$f_A=0.9$时，'Oumuamua与塔比星的这一比较发生逆转，而其来源证据$L_{\mathcal{O}}$并未改变。
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.92\linewidth]{../simulations/figures/fig1_sequential_bf.pdf}
+  \caption{四个示例性历史案例在准则C01--C10上的序贯贝叶斯证据轨迹（$\log_{10}\mathrm{BF}_{10}$）。真实性准则（C01--C06、C09）不能区分自然与技术来源。在来源准则（C07--C08）作出贡献之前，对复合零假设的对数因子以$-\log_{10}(1-f_A)\approx 0.30$为上界（默认$f_A=0.5$）。资料来源：作者计算。}
+  \label{fig:seq_bf}
+\end{figure}
+
+图~\ref{fig:prior}描绘跨越八个数量级的先验敏感性曲线（$p_0 \in [10^{-9}, 10^{-1}]$）。在默认$f_A=0.5$下，每个校准贝叶斯因子都低于1，因此在任何$p_0$下，没有一个案例使先验上升；各曲线只在低于先验的程度上不同。从高先验出发的读者仍会得到高后验，这说明基础概率的选择在很大程度上解释了怀疑派与乐观派对相同观测的分歧。
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.88\linewidth]{../simulations/figures/fig2_prior_sensitivity.pdf}
+  \caption{四个示例案例的后验概率$P(H_1 \mid D)$作为先验概率$\log_{10} P(H_1)$的函数。竖直虚线标示默认的怀疑性先验$p_0 = 10^{-5}$。资料来源：作者计算。}
+  \label{fig:prior}
+\end{figure}
+
+图~\ref{fig:damp}说明相关性衰减参数（$\rho = 0.75$）在后果—证据平面上的正则化作用。衰减把极端的正负$\log_{10}\mathrm{BF}$值系统性地向零收缩，而不改变后果轴$Q$，从而在保持排序的同时防止过度自信的报告。
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.84\linewidth]{../simulations/figures/fig3_consequence_vs_bf.pdf}
+  \caption{未衰减（空心圆，$\rho = 1.0$）与经相关性衰减（实心圆，$\rho = 0.75$）的$\log_{10}\mathrm{BF}_{10}$，相对Rio 2.0后果轴$Q$的比较。资料来源：作者计算。}
+  \label{fig:damp}
+\end{figure}
+
+\section{讨论、局限与未来工作}
+
+0.1.0版把全部十项准则加总为单一贝叶斯因子。于是，\emph{信号真实性}（C01--C06）的高分被算作支持技术来源的证据，塔比星这一可由尘埃解释的案例被评为支持$H_1$的“很强证据”（$2\ln\mathrm{BF} = +12.23$）。式~\eqref{eq:threeclass}的三类形式把来源比较同否定伪影类的证据分开。后者仍可提高对复合零假设的贝叶斯因子：当来源证据为中性时，在默认伪影份额下至多提高两倍。C09（预注册与多处寻找效应控制）归入真实性轴而非质量轴：试验次数因子会抬高误报（伪影）概率，因此对其加以控制是否定$A$的证据，但对$N$与$T$之别并无说明。默认$f_A = 0.5$是中性假设，不是经验估计；在$f_A \in \{0.1, 0.25, 0.5, 0.75, 0.9\}$范围内，$\log_{10}\mathrm{BF}_{\mathrm{cal}}$的符号可能翻转（如'Oumuamua：$-0.36$至$+0.57$；塔比星：$-0.85$至$+0.10$），因此这一扫描是默认敏感性输出的一部分。结果仍取决于$f_A$，即零假设先验在伪影与自然现象之间的假定划分；这是评价者应当说明并加以变动的判断。对得到充分证实的信号，它使$\log_{10}\mathrm{BF}_{\mathrm{cal}}$移动$-\log_{10}(1 - f_A)$。
+
+另有三项局限须明确承认。第一，默认的似然比权重（$\alpha_i$）与衰减因子（$\rho = 0.75$）是启发式校准选择，而非经验拟合参数；以更大的已查明误报候选语料与多评分者盲评研究（以ICC或Krippendorff $\alpha$测量评分者间信度）加以校准，是不可或缺的未来工作。第二，所收四个案例研究是依据已发表概述的示例性演示，不应作为权威的学界共识评级引用。第三，该框架虽源于技术印迹评价，但若把量规推广到医学、地球物理或UAP传感器研究 \citep{nasa2023uap}，须按领域重新校准$Q$与$p_0$。最后，存储库中任何配套的Lean~4形式化都只证明内部离散模型的不变量（界限、中性、单调性与封顶），并不确立外部经验有效性。
+
+\section{结论}
+
+\texttt{bayesian-anomaly-evaluator}把Rio 2.0对后果与可信度的区分同校准的三类贝叶斯更新结合起来，为约束非凡科学主张提供了透明、可检验且开源的工具。把先验、封顶规则与敏感性界限明确化，可使争论从关于确定性的修辞之争转向可审计的量化假设。
+
+\section*{人工智能辅助声明}
+
+在软件工程辅助、单元测试框架搭建、BibTeX格式核验与英文文稿起草/编辑中使用了生成式人工智能工具。全部科学框架、方法决定、引文核查、代码验证与最终认可均由作者吴贤根独自负责。
+
+\medskip\noindent 在2026年12月26日的修订中，使用Claude（Anthropic）对照Crossref核查文献记录，编译Lean文件（Lean 4.37.1，退出码0），起草新增的资料来源说明，更正测试通过数，并准备本中文译本。
+
+\section*{数据与代码可得性}
+
+全部源代码、JSON/YAML案例、单元测试、绘图脚本与LaTeX文稿源文件，均公开于\url{https://github.com/ohhyeongeun/bayesian-anomaly-evaluator}。已存档的0.1.0版采用较早的单轴模型。软件与脚本采用MIT许可；文稿、文档与生成的图采用CC-BY-4.0许可。
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}
