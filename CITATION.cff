@@ -10,7 +10,7 @@ authors:
     affiliation: "Department of Cadastral Science, Cheongju University, Cheongju, Republic of Korea"
 version: "0.2.0"
 date-released: "2026-12-25"
-license: "CC-BY-4.0"
+license: "MIT"
 repository-code: "https://github.com/ohhyeongeun/bayesian-anomaly-evaluator"
 keywords:
   - "Bayesian inference"

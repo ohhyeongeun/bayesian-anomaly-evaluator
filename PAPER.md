@@ -3,7 +3,7 @@
 - **Author:** Hyeon-Geun Oh (오현근)
 - **Affiliation:** Department of Cadastral Science, Cheongju University, Cheongju, Republic of Korea
 - **ORCID:** https://orcid.org/0009-0007-6327-2520
-- **Version:** `0.2.0` (`2026-12-25`; Zenodo v0.2.0 to be issued after merge — v0.1.0 DOI still points to the previous model)
+- **Version:** `0.2.0` (`2026-12-25`; no version-specific DOI assigned; the v0.1.0 DOI points to the previous model)
 - **Repository:** https://github.com/ohhyeongeun/bayesian-anomaly-evaluator
 - **License:** Dual — `MIT` (software/code/tests) + `CC-BY-4.0` (paper/documentation/figures)
 
@@ -16,7 +16,7 @@ Claims of extraterrestrial technosignatures and extraordinary scientific anomali
 본 연구와 오픈소스 소프트웨어 `bayesian-anomaly-evaluator`는 외계 기술서명(technosignature) 및 비범한 과학적 이상 현상(anomaly) 주장을 객관적이고 재현 가능하게 평가하기 위해 **Rio 2.0 척도**(Forgan et al., 2019)와 **보정된 순차적 베이지안 우도비(likelihood ratio) 갱신**을 결합한 10개 기준 평가 프레임워크를 제시합니다.
 
 - **영향도($Q$)와 신뢰도($\delta$)의 분리:** Rio 2.0의 구조를 유지하면서 기존 섹션 A(현상의 실재성), B(기기 오류 배제), C(자연·인위적 요인 배제)에 더해 섹션 D(사전등록·다중비교 보정 및 반증 가능성, Ioannidis 2005; Wagenmakers et al. 2011)를 추가하여 총 10개 평가 기준(`C01`–`C10`)을 정형화했습니다.
-- **3계층 모형(v0.1.0 이후 개정):** 신호의 실재성 증거(`C01`–`C06`, `C09`)와 기술적 기원 증거(`C07`, `C08`)를 분리합니다. 실재성 증거는 기기 오류·간섭 가능성을 배제할 뿐이므로, 단독으로는 기술 기원의 베이즈 인자를 최대 2배(기본값 $f_A = 0.5$)까지만 올릴 수 있습니다. 반증 가능성(`C10`)은 표시만 하고 증거로 세지 않습니다.
+- **3계층 모형(v0.1.0 이후 개정):** 신호의 실재성 증거(`C01`–`C06`, `C09`)와 기술적 기원 증거(`C07`, `C08`)를 분리합니다. 실재성 증거는 자연 기원과 기술 기원을 구별하지 않습니다. 다만 오류·간섭을 포함하는 복합 귀무가설과 비교하면, 기원 증거가 중립일 때 기본값 $f_A=0.5$에서 유사 베이즈 인자를 최대 2배까지 높일 수 있습니다. 반증 가능성(`C10`)은 표시만 하고 증거로 세지 않습니다.
 - **편향 방지 보정:** 항목별 $\log_{10}(\mathrm{LR})$ 상한(`per_item_log10_cap = 1.5`), 기준 간 상관성을 반영한 감쇠 계수(`correlation_damping = 0.75`), 축별 상한(`total_log10_cap = 8.0`)을 적용하여 이중 계산과 과신을 완화합니다.
 - **민감도 분석:** 사전확률 스윕($10^{-9} \sim 10^{-1}$), 하나 제외(LOO) 영향도 분석, 결정론적 몬테카를로 불확실성 전파($N=2000$, $\sigma_s=1.0$)를 기본 제공합니다.
 - **역사적 예시 사례 결과($p_0 = 10^{-5}$, $\rho = 0.75$):**
@@ -39,7 +39,7 @@ Claims of extraterrestrial technosignatures and extraordinary scientific anomali
 
 `C09`(사전등록·다중비교)는 품질 축이 아니라 실재성 축에 둡니다. 시행 횟수(trial factor)는 거짓 경보, 즉 인공물 확률을 부풀리므로 이를 통제하는 것은 $A$에 대한 반대 증거이기 때문입니다. 다만 $N$ 대 $T$에 대해서는 아무것도 말하지 않습니다.
 
-위 결과는 **신호가 실재한다는 증거가 강해도(예: Tabby's Star, 'Oumuamua) 그것이 기술적 기원의 증거는 아님**을 보여줍니다. 네 사례 모두 기술 기원에 대한 베이즈 인자가 1보다 작습니다. 모든 기준을 한 값으로 더하던 v0.1.0에서는 먼지로 설명되는 Tabby's Star가 기술 기원의 "매우 강한 증거"($2\ln\mathrm{BF} = +12.23$)로 판정되는 오류가 있었습니다.
+기본 보정값($f_A=0.5$)에서 네 사례 모두 복합 귀무가설 대비 기술 기원의 유사 베이즈 인자가 1보다 작았습니다. 이 결과는 오류·간섭의 비중에 의존합니다. $f_A=0.9$에서는 오우무아무아와 태비의 별이 1을 넘지만, 이는 자연 기원과 기술 기원을 직접 구분하는 새로운 관측 증거가 아닙니다. 모든 기준을 한 값으로 더하던 v0.1.0에서는 먼지로 설명되는 Tabby's Star가 기술 기원의 "매우 강한 증거"($2\ln\mathrm{BF} = +12.23$)로 판정되는 오류가 있었습니다.
 
 ## Full Manuscript & Bibliography
 
